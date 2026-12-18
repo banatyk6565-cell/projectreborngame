@@ -515,105 +515,6 @@
             background-color: rgba(127, 29, 29, 0.18);
         }
 
-        .radio-console {
-            display: grid;
-            grid-template-columns: minmax(0, 1fr) 112px;
-            gap: 12px;
-            margin: 12px 16px;
-            padding: 10px;
-            border: 1px solid #39434a;
-            border-radius: 8px;
-            background: linear-gradient(145deg, #252a2d, #141719 58%, #202426);
-            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 5px 16px rgba(0, 0, 0, 0.3);
-        }
-        .radio-console-screen {
-            min-width: 0;
-            overflow: hidden;
-            border: 1px solid #2f4840;
-            border-radius: 5px;
-            padding: 8px 10px;
-            background: radial-gradient(ellipse at 50% 0%, #14231e, #07100d 72%);
-            box-shadow: inset 0 0 18px rgba(52, 211, 153, 0.07);
-            color: #86efac;
-            font-family: monospace;
-        }
-        .radio-console-topline,
-        .radio-console-readout,
-        .radio-console-bottomline {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 8px;
-        }
-        .radio-console-topline { font-size: 9px; font-weight: 700; letter-spacing: 0.12em; }
-        .radio-console-frequency { margin-top: 3px; color: #d1fae5; font-size: 18px; font-weight: 700; line-height: 1; text-shadow: 0 0 12px rgba(52, 211, 153, 0.38); }
-        .radio-console-frequency small { margin-left: 3px; color: #6b8b7c; font-size: 8px; font-weight: 400; }
-        .radio-wave-display {
-            position: relative;
-            display: flex;
-            height: 32px;
-            align-items: center;
-            justify-content: space-between;
-            gap: 2px;
-            overflow: hidden;
-            margin-top: 7px;
-            border-top: 1px solid rgba(110, 231, 183, 0.11);
-            border-bottom: 1px solid rgba(110, 231, 183, 0.11);
-            background: repeating-linear-gradient(90deg, transparent 0 11px, rgba(110, 231, 183, 0.045) 12px), repeating-linear-gradient(0deg, transparent 0 7px, rgba(110, 231, 183, 0.04) 8px);
-        }
-        .radio-wave-bar {
-            z-index: 1;
-            width: 3px;
-            height: var(--wave-height, 24%);
-            flex: 1 1 3px;
-            border-radius: 2px;
-            background: #6ee7b7;
-            opacity: 0.9;
-            animation: radioWaveform 0.72s ease-in-out infinite alternate;
-            transform-origin: center;
-        }
-        .radio-wave-bar:nth-child(3n) { --wave-height: 72%; }
-        .radio-wave-bar:nth-child(4n) { --wave-height: 48%; }
-        .radio-wave-bar:nth-child(5n) { --wave-height: 92%; }
-        .radio-wave-bar:nth-child(3n) { animation-delay: -0.34s; }
-        .radio-wave-bar:nth-child(4n) { animation-delay: -0.53s; }
-        .radio-wave-bar:nth-child(5n) { animation-delay: -0.17s; }
-        .radio-wave-sweep {
-            position: absolute;
-            z-index: 2;
-            top: 0;
-            bottom: 0;
-            left: -12%;
-            width: 12%;
-            background: linear-gradient(90deg, transparent, rgba(167, 243, 208, 0.42), transparent);
-            opacity: 1;
-        }
-        .radio-wave-sweep { animation: radioSweep 2.4s linear infinite; }
-        .radio-console-readout { margin-top: 7px; color: #6b8b7c; font-size: 8px; }
-        .radio-level-track { height: 4px; flex: 1; overflow: hidden; border-radius: 4px; background: #1b2923; }
-        .radio-level-fill { display: block; width: 82%; height: 100%; border-radius: inherit; background: #6ee7b7; box-shadow: 0 0 8px rgba(110, 231, 183, 0.65); }
-        .radio-console-bottomline { margin-top: 5px; color: #557164; font-size: 7px; letter-spacing: 0.1em; }
-        .radio-console-dials { display: flex; align-items: center; justify-content: space-around; gap: 4px; }
-        .radio-dial-unit { display: flex; min-width: 0; flex-direction: column; align-items: center; gap: 4px; color: #8d9692; font-family: monospace; font-size: 7px; letter-spacing: 0.08em; }
-        .radio-dial {
-            position: relative;
-            width: 38px;
-            height: 38px;
-            border: 1px solid #59615f;
-            border-radius: 50%;
-            background: repeating-conic-gradient(from -8deg, #89908d 0deg 2deg, transparent 2deg 28deg), radial-gradient(circle at 36% 30%, #68706d, #292e2d 54%, #111414 72%);
-            box-shadow: inset 0 1px 4px rgba(255, 255, 255, 0.2), 0 2px 5px #080a0a;
-        }
-        .radio-dial::before { position: absolute; inset: 5px; border: 1px solid rgba(210, 218, 214, 0.2); border-radius: 50%; content: ''; }
-        .radio-dial::after { position: absolute; top: 5px; left: calc(50% - 1px); width: 2px; height: 9px; border-radius: 2px; background: #fbbf24; box-shadow: 0 0 5px rgba(251, 191, 36, 0.55); content: ''; transform: rotate(-22deg); transform-origin: 1px 14px; }
-        .radio-dial-tuner::after { transform: rotate(28deg); }
-        .radio-dial-squelch::after { transform: rotate(46deg); }
-        @keyframes radioWaveform {
-            from { transform: scaleY(0.2); }
-            to { transform: scaleY(1); }
-        }
-        @keyframes radioSweep { to { left: 100%; } }
-
         @media (prefers-reduced-motion: reduce) {
             *, *::before, *::after {
                 animation-duration: 0.01ms !important;
@@ -817,42 +718,6 @@
                         <div id="admin-news-list" class="mt-6 space-y-3"></div>
                     </section>
 
-                    <section id="admin-radio-section" class="hidden bg-darkbg/60 border border-amber-500/25 rounded-2xl p-5 mt-6">
-                        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
-                            <div><h3 class="font-cinzel text-lg font-bold text-white">Radio Grayfall · 87.4 MHz</h3><p class="text-xs text-gray-500">Publiczne transmisje i odpowiedzi jako Komunikat Radiowy.</p></div>
-                            <span class="inline-flex shrink-0 items-center gap-2 rounded-full border border-amber-500/25 bg-amber-500/5 px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-amber-200">Kanał publiczny</span>
-                        </div>
-                        <div id="admin-radio-reply-context" class="hidden mb-3 flex items-center justify-between gap-3 border-l-2 border-amber-400 bg-amber-950/20 px-3 py-2 text-xs text-amber-100">
-                            <span id="admin-radio-reply-label" class="min-w-0 truncate"></span>
-                            <button id="admin-radio-reply-cancel" type="button" class="shrink-0 text-gray-400 hover:text-white" aria-label="Anuluj odpowiedź"><i class="fa-solid fa-xmark"></i></button>
-                        </div>
-                        <div id="admin-radio-inbox" class="max-h-[420px] min-h-[150px] space-y-3 overflow-y-auto border-y border-cardborder py-4" role="log" aria-live="polite"></div>
-                        <form id="admin-radio-form" class="mt-4 flex items-end gap-2">
-                            <label class="sr-only" for="admin-radio-input">Treść komunikatu radiowego</label>
-                            <textarea id="admin-radio-input" maxlength="1000" required rows="2" placeholder="Nadaj komunikat jako stacja..." class="min-w-0 flex-1 resize-y rounded-xl bg-cardbg border border-cardborder px-3 py-2.5 text-xs text-white placeholder-gray-600 outline-none focus:border-amber-400/60"></textarea>
-                            <button id="admin-radio-submit" type="submit" class="h-10 w-10 shrink-0 rounded-xl bg-amber-500 text-black transition hover:bg-amber-400 disabled:cursor-wait disabled:opacity-50" aria-label="Nadaj komunikat radiowy"><i class="fa-solid fa-tower-broadcast"></i></button>
-                        </form>
-                        <form id="admin-radio-settings-form" class="mt-5 grid grid-cols-1 gap-3 border-t border-cardborder pt-4 md:grid-cols-[160px_minmax(0,1fr)_minmax(0,1fr)]">
-                            <label class="flex flex-col gap-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-gray-400">
-                                Kolor treści
-                                <input id="admin-radio-color" type="color" value="#f87171" class="h-11 w-full cursor-pointer rounded-lg border border-cardborder bg-cardbg p-1">
-                            </label>
-                            <label class="flex flex-col gap-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-gray-400">
-                                Tytuł nadawcy
-                                <input id="admin-radio-sender" maxlength="120" placeholder="Komunikat Nadawczy Redwood Radio Szyfrowane" class="rounded-xl border border-cardborder bg-cardbg px-3 py-2.5 text-xs text-white placeholder-gray-600 outline-none focus:border-amber-400/60">
-                            </label>
-                            <label class="flex flex-col gap-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-gray-400">
-                                Lokalizacja
-                                <input id="admin-radio-location" maxlength="120" placeholder="Redwood Radio" class="rounded-xl border border-cardborder bg-cardbg px-3 py-2.5 text-xs text-white placeholder-gray-600 outline-none focus:border-amber-400/60">
-                            </label>
-                            <div class="md:col-span-3 flex items-center justify-between gap-3 pt-1">
-                                <p class="text-[10px] text-gray-500">Zmiany wpływają na komunikaty nadawane z panelu administracyjnego.</p>
-                                <button type="submit" class="rounded-xl bg-amber-500 hover:bg-amber-400 text-black px-4 py-2.5 text-[11px] font-bold transition">Zapisz wygląd</button>
-                            </div>
-                        </form>
-                        <p id="admin-radio-status" class="mt-2 min-h-4 text-xs text-gray-500" role="status" aria-live="polite"></p>
-                    </section>
-
                     <section id="admin-whitelist-section" class="bg-darkbg/60 border border-cardborder rounded-2xl p-5 mt-6">
                         <div class="flex items-center justify-between gap-3 mb-4">
                             <div><h3 class="font-cinzel text-lg font-bold text-white">Wstępny panel whitelisty</h3><p class="text-xs text-gray-500">Podgląd zgłoszeń bez akceptowania, odrzucania i historii decyzji.</p></div>
@@ -897,59 +762,6 @@
             <div id="whitelist-modal-body"></div>
         </div>
     </div>
-
-    <div id="radio-modal" class="hidden fixed inset-0 z-[65] flex items-center justify-center overflow-y-auto bg-black/85 p-4 backdrop-blur-md" role="dialog" aria-modal="true" aria-labelledby="radio-title">
-        <section class="flex max-h-[90vh] w-full max-w-2xl flex-col overflow-hidden rounded-lg border border-amber-500/35 bg-[#101214] shadow-2xl shadow-black/70">
-            <header class="flex items-start justify-between gap-4 border-b border-cardborder bg-black/25 p-5 sm:p-6">
-                <div>
-                    <p class="mb-2 text-[10px] font-bold uppercase tracking-[0.2em] text-amber-300">Publiczna częstotliwość · nasłuch</p>
-                    <h2 id="radio-title" class="font-cinzel text-2xl font-black text-white sm:text-3xl">Radio Grayfall <span class="text-amber-300">87.4 MHz</span></h2>
-                    <p class="mt-1 text-xs text-gray-500">Region Zamknięty Grayfall</p>
-                </div>
-                <button id="radio-close" type="button" class="flex h-9 w-9 shrink-0 items-center justify-center text-gray-400 transition hover:text-white" aria-label="Zamknij radio"><i class="fa-solid fa-xmark"></i></button>
-            </header>
-            <div id="radio-console" class="radio-console" role="img" aria-label="Monitor odbiornika radiowego 87.4 MHz">
-                <div class="radio-console-screen">
-                    <div class="radio-console-topline"><span>GRAYFALL / RX-04</span><span>FM · 87.4</span></div>
-                    <div class="radio-console-frequency">87.4<small>MHz · FM</small></div>
-                    <div class="radio-wave-display" aria-hidden="true">
-                        <i class="radio-wave-bar"></i><i class="radio-wave-bar"></i><i class="radio-wave-bar"></i><i class="radio-wave-bar"></i><i class="radio-wave-bar"></i><i class="radio-wave-bar"></i>
-                        <i class="radio-wave-bar"></i><i class="radio-wave-bar"></i><i class="radio-wave-bar"></i><i class="radio-wave-bar"></i><i class="radio-wave-bar"></i><i class="radio-wave-bar"></i>
-                        <i class="radio-wave-bar"></i><i class="radio-wave-bar"></i><i class="radio-wave-bar"></i><i class="radio-wave-bar"></i><i class="radio-wave-bar"></i><i class="radio-wave-bar"></i>
-                        <i class="radio-wave-bar"></i><i class="radio-wave-bar"></i><i class="radio-wave-bar"></i><i class="radio-wave-bar"></i><i class="radio-wave-bar"></i><i class="radio-wave-bar"></i>
-                        <i class="radio-wave-sweep"></i>
-                    </div>
-                    <div class="radio-console-readout"><span>RF</span><span class="radio-level-track"><span class="radio-level-fill"></span></span><span>SIGNAL 82%</span></div>
-                    <div class="radio-console-bottomline"><span>REGION ZAMKNIĘTY</span><span>CH 87.4</span></div>
-                </div>
-                <div class="radio-console-dials" aria-hidden="true">
-                    <div class="radio-dial-unit"><span>TUNER</span><div class="radio-dial radio-dial-tuner"></div><span>FREQ</span></div>
-                    <div class="radio-dial-unit"><span>GAIN</span><div class="radio-dial radio-dial-squelch"></div><span>RF</span></div>
-                </div>
-            </div>
-            <div id="radio-feed" class="min-h-[220px] flex-1 space-y-3 overflow-y-auto bg-black/20 p-4 sm:p-5" role="log" aria-live="polite">
-                <p class="py-12 text-center text-sm text-gray-500">Łączenie z częstotliwością 87.4 MHz...</p>
-            </div>
-            <footer class="border-t border-cardborder bg-black/25 p-4 sm:p-5">
-                <p id="radio-status" class="mb-3 min-h-4 text-xs text-gray-500" role="status" aria-live="polite"></p>
-                <form id="radio-form" class="space-y-3">
-                    <div class="flex items-center gap-3">
-                        <label for="radio-callsign" class="shrink-0 text-xs font-semibold text-gray-400">Znak wywoławczy</label>
-                        <input id="radio-callsign" maxlength="32" required class="min-w-0 flex-1 rounded-lg border border-cardborder bg-cardbg px-3 py-2 text-sm text-white outline-none focus:border-amber-400/60">
-                    </div>
-                    <div class="flex items-end gap-2">
-                        <label class="sr-only" for="radio-message">Treść transmisji</label>
-                        <textarea id="radio-message" maxlength="500" rows="2" required placeholder="Nadaj wiadomość na otwartym kanale..." class="min-w-0 flex-1 resize-y rounded-lg border border-cardborder bg-cardbg px-3 py-2.5 text-sm text-white outline-none placeholder:text-gray-600 focus:border-amber-400/60"></textarea>
-                        <button id="radio-send" type="submit" class="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-amber-500 text-black transition hover:bg-amber-400" aria-label="Nadaj wiadomość"><i class="fa-solid fa-tower-broadcast"></i></button>
-                    </div>
-                    <p id="radio-submit-help" class="text-[10px] text-gray-500">Wiadomości są publiczne. Maksymalnie 3 transmisje na 5 minut.</p>
-                </form>
-            </footer>
-        </section>
-    </div>
-    <button id="radio-open" type="button" class="fixed bottom-5 left-3 z-[60] inline-flex items-center gap-2 rounded-lg border border-amber-300/50 bg-[#101214]/95 px-3 py-3 text-xs font-bold text-amber-100 shadow-lg shadow-amber-950/20 backdrop-blur transition hover:border-amber-300 hover:bg-amber-950/50 sm:bottom-5 sm:left-5 sm:px-4 sm:text-sm" aria-haspopup="dialog" aria-label="Otwórz publiczne Radio Grayfall 87.4 MHz">
-        <i class="fa-solid fa-tower-broadcast text-amber-300" aria-hidden="true"></i><span class="hidden sm:inline">Radio Grayfall</span><span class="sm:hidden">Radio</span><span class="border-l border-amber-300/30 pl-2 font-mono text-[10px] text-amber-300">87.4 MHz</span>
-    </button>
 
     <div id="lore-modal" class="hidden fixed inset-0 z-[70] flex items-center justify-center overflow-y-auto bg-black/85 p-4 backdrop-blur-md" role="dialog" aria-modal="true" aria-labelledby="lore-title">
         <div class="relative w-full max-w-xl border border-red-700/50 bg-[#101214] p-6 shadow-2xl shadow-red-950/40 sm:p-10">
@@ -2518,10 +2330,6 @@
         let currentUser = null;
         let adminAccess = null;
         let adminChatTimer = null;
-        let adminRadioTimer = null;
-        let publicRadioTimer = null;
-        let radioReplyTarget = null;
-
         function buildDiscordAuthUrl() {
             const params = new URLSearchParams({
                 client_id: DISCORD_CLIENT_ID,
@@ -2670,13 +2478,6 @@
             return data;
         }
 
-        async function adminRadioRequest(options = {}) {
-            const response = await fetch('/api/radio', { headers: { 'Content-Type': 'application/json' }, ...options });
-            const data = await response.json().catch(() => ({}));
-            if (!response.ok) throw new Error(data.error || `Radio API zwróciło HTTP ${response.status}.`);
-            return data;
-        }
-
         async function openAdminPanel() {
             if (!adminAccess?.canUseChat) return;
             document.getElementById('player-panel').classList.add('hidden');
@@ -2685,21 +2486,15 @@
             await loadAdminPanel();
             window.clearInterval(adminChatTimer);
             adminChatTimer = window.setInterval(loadAdminChat, 15000);
-            window.clearInterval(adminRadioTimer);
-            if (adminAccess?.canManageTeam) adminRadioTimer = window.setInterval(loadAdminRadio, 15000);
         }
 
         function closeAdminPanel() {
             document.getElementById('admin-panel').classList.add('hidden');
             window.clearInterval(adminChatTimer);
-            window.clearInterval(adminRadioTimer);
         }
 
         async function loadAdminPanel() {
             const canManageTeam = !!adminAccess?.canManageTeam;
-            document.getElementById('admin-radio-section').classList.toggle('hidden', !canManageTeam);
-            if (canManageTeam) hydrateRadioDisplaySettingsForm();
-            const radioRequest = canManageTeam ? loadAdminRadio() : Promise.resolve();
             try {
                 const requests = [adminRequest('/api/admin/news'), adminRequest('/api/admin/chat'), adminRequest('/api/admin/whitelist')];
                 if (canManageTeam) requests.push(adminRequest('/api/admin/team'));
@@ -2712,191 +2507,10 @@
             } catch (error) {
                 showAdminError(error.message);
             }
-            await radioRequest;
         }
 
         async function loadAdminChat() {
             try { renderAdminChat((await adminRequest('/api/admin/chat')).messages); } catch (error) { showAdminError(error.message); }
-        }
-
-        async function loadAdminRadio() {
-            try {
-                const { messages } = await adminRadioRequest();
-                renderAdminRadio(messages);
-            } catch (error) {
-                showAdminError(error.message);
-            }
-        }
-
-        const DEFAULT_RADIO_DISPLAY_SETTINGS = {
-            messageColor: '#f87171',
-            senderTitle: 'Komunikat Nadawczy Redwood Radio Szyfrowane',
-            location: 'Redwood Radio',
-        };
-
-        function getRadioDisplaySettings() {
-            try {
-                const saved = JSON.parse(localStorage.getItem('grayfall:radio-display-settings') || 'null');
-                return {
-                    ...DEFAULT_RADIO_DISPLAY_SETTINGS,
-                    ...(saved && typeof saved === 'object' ? saved : {}),
-                };
-            } catch {
-                return { ...DEFAULT_RADIO_DISPLAY_SETTINGS };
-            }
-        }
-
-        function saveRadioDisplaySettings(nextSettings = {}) {
-            const settings = {
-                ...getRadioDisplaySettings(),
-                ...nextSettings,
-            };
-            localStorage.setItem('grayfall:radio-display-settings', JSON.stringify(settings));
-            return settings;
-        }
-
-        function hydrateRadioDisplaySettingsForm() {
-            const settings = getRadioDisplaySettings();
-            document.getElementById('admin-radio-color').value = settings.messageColor || DEFAULT_RADIO_DISPLAY_SETTINGS.messageColor;
-            document.getElementById('admin-radio-sender').value = settings.senderTitle || DEFAULT_RADIO_DISPLAY_SETTINGS.senderTitle;
-            document.getElementById('admin-radio-location').value = settings.location || DEFAULT_RADIO_DISPLAY_SETTINGS.location;
-        }
-
-        function makeRadioMessageElement(message, ownerInbox = false) {
-            const article = document.createElement('article');
-            const isOperator = message.type === 'operator';
-            const radioSettings = getRadioDisplaySettings();
-            const messageColor = /^#[0-9a-fA-F]{6}$/.test(message.messageColor || '')
-                ? message.messageColor
-                : radioSettings.messageColor || DEFAULT_RADIO_DISPLAY_SETTINGS.messageColor;
-            article.className = `rounded-lg border p-3 ${isOperator ? 'border-red-500/35 bg-red-950/15' : 'border-cardborder bg-cardbg/70'}`;
-
-            const heading = document.createElement('div');
-            heading.className = 'flex flex-wrap items-center justify-between gap-2';
-            const sender = document.createElement('strong');
-            sender.className = `text-xs ${isOperator ? 'font-semibold' : 'text-sky-300'}`;
-            sender.style.color = isOperator ? messageColor : '';
-            sender.textContent = isOperator ? (message.senderTitle || radioSettings.senderTitle || DEFAULT_RADIO_DISPLAY_SETTINGS.senderTitle) : `Sygnał · ${message.callSign}`;
-            const time = document.createElement('time');
-            time.className = 'text-[10px] text-gray-600';
-            time.dateTime = message.createdAt;
-            time.textContent = formatAdminDate(message.createdAt);
-            heading.append(sender, time);
-            article.append(heading);
-
-            if (isOperator) {
-                const location = document.createElement('p');
-                location.className = 'mt-2 text-[10px] uppercase tracking-[0.14em] text-gray-400';
-                location.textContent = `Lokalizacja · ${message.location || radioSettings.location || DEFAULT_RADIO_DISPLAY_SETTINGS.location}`;
-                article.append(location);
-            }
-
-            if (message.replyToCallSign) {
-                const reply = document.createElement('p');
-                reply.className = 'mt-2 border-l border-amber-400/50 pl-2 text-[10px] text-amber-100/70';
-                reply.textContent = `Odpowiedź do: ${message.replyToCallSign}`;
-                article.append(reply);
-            }
-
-            const text = document.createElement('p');
-            text.className = 'mt-2 whitespace-pre-wrap break-words text-sm leading-relaxed text-gray-200';
-            if (isOperator) text.style.color = messageColor;
-            text.textContent = message.text;
-            article.append(text);
-
-            if (ownerInbox && !isOperator) {
-                const replyButton = document.createElement('button');
-                replyButton.type = 'button';
-                replyButton.dataset.radioReplyId = message.id;
-                replyButton.dataset.radioCallSign = message.callSign;
-                replyButton.className = 'mt-3 inline-flex items-center gap-1.5 text-[11px] font-semibold text-amber-300 transition hover:text-amber-200';
-                replyButton.innerHTML = '<i class="fa-solid fa-reply" aria-hidden="true"></i> Odpowiedz publicznie';
-                article.append(replyButton);
-            }
-
-            return article;
-        }
-
-        function renderPublicRadio(messages) {
-            const feed = document.getElementById('radio-feed');
-            const wasNearBottom = feed.scrollHeight - feed.scrollTop - feed.clientHeight < 80;
-            feed.replaceChildren();
-            if (!messages.length) {
-                const empty = document.createElement('p');
-                empty.className = 'py-12 text-center text-sm text-gray-500';
-                empty.textContent = 'Częstotliwość jest otwarta. Nadaj pierwszy sygnał.';
-                feed.append(empty);
-                return;
-            }
-            messages.forEach((message) => feed.append(makeRadioMessageElement(message)));
-            if (wasNearBottom) feed.scrollTop = feed.scrollHeight;
-        }
-
-        function renderAdminRadio(messages) {
-            const inbox = document.getElementById('admin-radio-inbox');
-            const wasNearBottom = inbox.scrollHeight - inbox.scrollTop - inbox.clientHeight < 80;
-            inbox.replaceChildren();
-            if (!messages.length) {
-                const empty = document.createElement('p');
-                empty.className = 'py-10 text-center text-xs text-gray-600';
-                empty.textContent = 'Brak transmisji. Kanał oczekuje na sygnał.';
-                inbox.append(empty);
-                return;
-            }
-            messages.forEach((message) => inbox.append(makeRadioMessageElement(message, true)));
-            if (wasNearBottom) inbox.scrollTop = inbox.scrollHeight;
-        }
-
-        function getRadioCallSign() {
-            const storageKey = 'grayfall:radio:call-sign';
-            try {
-                const saved = localStorage.getItem(storageKey);
-                if (saved) return saved;
-                const callSign = `Ocalały-${Math.floor(1000 + Math.random() * 9000)}`;
-                localStorage.setItem(storageKey, callSign);
-                return callSign;
-            } catch {
-                return `Ocalały-${Math.floor(1000 + Math.random() * 9000)}`;
-            }
-        }
-
-        async function loadPublicRadio() {
-            const status = document.getElementById('radio-status');
-            try {
-                const response = await fetch('/api/radio');
-                const data = await response.json();
-                if (!response.ok) throw new Error(data.error || 'Brak połączenia z częstotliwością.');
-                renderPublicRadio(data.messages || []);
-                status.textContent = '';
-            } catch (error) {
-                status.textContent = error.message;
-                status.className = 'mb-3 min-h-4 text-xs text-amber-300';
-            }
-        }
-
-        function openRadio() {
-            document.getElementById('radio-modal').classList.remove('hidden');
-            document.getElementById('radio-callsign').value = getRadioCallSign();
-            loadPublicRadio();
-            window.clearInterval(publicRadioTimer);
-            publicRadioTimer = window.setInterval(loadPublicRadio, 12000);
-        }
-
-        function closeRadio() {
-            document.getElementById('radio-modal').classList.add('hidden');
-            window.clearInterval(publicRadioTimer);
-        }
-
-        function setRadioReplyTarget(id, callSign) {
-            radioReplyTarget = { id, callSign };
-            document.getElementById('admin-radio-reply-label').textContent = `Odpowiedź będzie publiczna · do: ${callSign}`;
-            document.getElementById('admin-radio-reply-context').classList.remove('hidden');
-            document.getElementById('admin-radio-input').focus();
-        }
-
-        function clearRadioReplyTarget() {
-            radioReplyTarget = null;
-            document.getElementById('admin-radio-reply-context').classList.add('hidden');
         }
 
         function renderAdminNews(news) {
@@ -2911,87 +2525,6 @@
             list.innerHTML = messages.length ? messages.map((message) => `<div class="flex gap-2"><img src="${escapeAdminHtml(message.avatar)}" alt="" class="w-7 h-7 rounded-full shrink-0"><div class="min-w-0"><p class="text-[11px] text-emerald-300 font-semibold">${escapeAdminHtml(message.author)} <span class="text-[9px] text-gray-600 font-normal">${formatAdminDate(message.createdAt)}</span></p><p class="text-xs text-gray-300 break-words">${escapeAdminHtml(message.text)}</p></div></div>`).join('') : '<p class="text-xs text-gray-600 text-center py-8">Czat jest jeszcze pusty.</p>';
             list.scrollTop = list.scrollHeight;
         }
-
-        document.getElementById('radio-open').addEventListener('click', openRadio);
-        document.getElementById('radio-close').addEventListener('click', closeRadio);
-        document.getElementById('radio-modal').addEventListener('click', (event) => {
-            if (event.target.id === 'radio-modal') closeRadio();
-        });
-
-        document.getElementById('radio-form').addEventListener('submit', async (event) => {
-            event.preventDefault();
-            const send = document.getElementById('radio-send');
-            const status = document.getElementById('radio-status');
-            const text = document.getElementById('radio-message').value;
-            send.disabled = true;
-            status.textContent = 'Nadawanie transmisji...';
-            status.className = 'mb-3 min-h-4 text-xs text-gray-400';
-            try {
-                const response = await fetch('/api/radio', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ callSign: document.getElementById('radio-callsign').value, text }),
-                });
-                const data = await response.json();
-                if (!response.ok) throw new Error(data.error || 'Nie udało się nadać wiadomości.');
-                document.getElementById('radio-message').value = '';
-                status.textContent = 'Transmisja wysłana. Kanał jest publiczny.';
-                await loadPublicRadio();
-            } catch (error) {
-                status.textContent = error.message;
-                status.className = 'mb-3 min-h-4 text-xs text-amber-300';
-            } finally {
-                send.disabled = false;
-            }
-        });
-
-        document.getElementById('admin-radio-inbox').addEventListener('click', (event) => {
-            const button = event.target.closest('[data-radio-reply-id]');
-            if (button) setRadioReplyTarget(button.dataset.radioReplyId, button.dataset.radioCallSign);
-        });
-        document.getElementById('admin-radio-reply-cancel').addEventListener('click', clearRadioReplyTarget);
-        document.getElementById('admin-radio-settings-form').addEventListener('submit', (event) => {
-            event.preventDefault();
-            saveRadioDisplaySettings({
-                messageColor: document.getElementById('admin-radio-color').value,
-                senderTitle: document.getElementById('admin-radio-sender').value.trim() || DEFAULT_RADIO_DISPLAY_SETTINGS.senderTitle,
-                location: document.getElementById('admin-radio-location').value.trim() || DEFAULT_RADIO_DISPLAY_SETTINGS.location,
-            });
-            document.getElementById('admin-radio-status').textContent = 'Zapisano wygląd komunikatów radiowych.';
-            document.getElementById('admin-radio-status').className = 'mt-2 min-h-4 text-xs text-amber-300';
-            loadPublicRadio();
-            loadAdminRadio();
-        });
-        document.getElementById('admin-radio-form').addEventListener('submit', async (event) => {
-            event.preventDefault();
-            const submit = document.getElementById('admin-radio-submit');
-            const status = document.getElementById('admin-radio-status');
-            submit.disabled = true;
-            status.textContent = 'Nadawanie komunikatu...';
-            try {
-                const { message } = await adminRadioRequest({
-                    method: 'POST',
-                    body: JSON.stringify({
-                        action: 'broadcast',
-                        text: document.getElementById('admin-radio-input').value,
-                        replyTo: radioReplyTarget?.id || '',
-                        ...getRadioDisplaySettings(),
-                    }),
-                });
-                if (message?.type !== 'operator') {
-                    throw new Error('Serwer radia nie obsługuje komunikatów stacji. Wdróż aktualny plik api/radio.js i spróbuj ponownie.');
-                }
-                document.getElementById('admin-radio-input').value = '';
-                clearRadioReplyTarget();
-                status.textContent = 'Komunikat nadany jako stacja Grayfall.';
-                await Promise.all([loadAdminRadio(), loadPublicRadio()]);
-            } catch (error) {
-                status.textContent = error.message;
-                status.className = 'mt-2 min-h-4 text-xs text-amber-300';
-            } finally {
-                submit.disabled = false;
-            }
-        });
 
         function renderAdminWhitelist(applications) {
             const list = document.getElementById('admin-whitelist-list');

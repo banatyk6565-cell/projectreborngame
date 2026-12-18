@@ -39,14 +39,6 @@ Po zakończeniu odliczania strona pokazuje odnośnik do Discorda; publikację lo
 
 Przy pierwszym poprawnym haśle endpoint wysyła na Discorda jedną wiadomość z pingiem `@everyone`. Utwórz webhook w kanale alertów (osobnym od zgłoszeń whitelisty), dodaj jego URL w Vercel jako `DISCORD_LORE_WEBHOOK_URL` i wykonaj redeploy. Kanał musi pozwalać na wzmianki `@everyone`. Brak lub błąd webhooka nie zatrzymuje licznika; osoba uruchamiająca zobaczy informację o nieudanym powiadomieniu.
 
-## Radio Grayfall 87.4 MHz
-
-Publiczny czat radiowy pozwala gościom nadawać pod znakiem wywoławczym zapamiętanym w ich przeglądarce. Widocznych jest 100 ostatnich wiadomości, a limit nadawania wynosi 3 wiadomości na 5 minut z jednego adresu IP. Owner może odpowiadać w panelu administracyjnym; jego prawdziwe konto ani nick nie są zapisywane przy publicznej wiadomości — wszystkie odpowiedzi mają nadawcę `Komunikat Radiowy 87.4 MHz — Region Zamknięty Grayfall`. Odpowiedzi są publiczne i mogą wskazywać wiadomość, której dotyczą.
-
-Radio korzysta z istniejącego Upstash Redis. Publiczny endpoint obsługuje odczyt i nadawanie, natomiast odpisywanie jest chronione istniejącą sesją Discord Ownera.
-
----
-
 ## KROK 1 — Zarejestruj aplikację w Discord Developer Portal
 
 1. Wejdź na https://discord.com/developers/applications i kliknij **New Application**.
