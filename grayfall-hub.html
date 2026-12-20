@@ -681,6 +681,10 @@
                     l +
                     ' · godziny<input required type=number min=1 max=744 name=h value="' +
                     state.tiers[i] +
+                    '"></label><label>Nagroda · ' +
+                    l +
+                    '<input name=reward maxlength=120 placeholder="Opcjonalna, przyznawana ręcznie" value="' +
+                    esc(state.rewards?.[i]) +
                     '"></label>',
                 )
                 .join("") +
@@ -697,7 +701,10 @@
             null,
             invite
               ? { uid: f.get("uid") }
-              : { hours: f.getAll("h").map(Number) },
+              : {
+                  hours: f.getAll("h").map(Number),
+                  rewards: f.getAll("reward"),
+                },
           );
         };
         modal.showModal();
@@ -820,6 +827,27 @@
               duration(tiers[level] * 3600 - c.seconds) +
               "</small>"
             : "";
+        const perks = (state.rewards || [])
+          .map((reward, i) =>
+            reward
+              ? "<small>" +
+                (level > i ? "✓ " : "") +
+                levels[i] +
+                " · " +
+                esc(reward) +
+                "</small>"
+              : "",
+          )
+          .join("");
+        const medals = [
+          c.metrics?.sessions >= 1 && "Pierwszy LIVE",
+          c.metrics?.sessions >= 5 && "5 sesji",
+          c.metrics?.peak >= 25 && "25 widzów",
+          h >= 10 && "10 godzin",
+        ]
+          .filter(Boolean)
+          .map((label) => badge(label))
+          .join(" ");
         const statsBlock = c.mine
           ? "<div class=facts>" +
             [
@@ -840,7 +868,17 @@
             "</div><small>Sesje i widzowie w tym miesiącu" +
             (c.signal ? " · Discord wykrył LIVE" : "") +
             "</small>" +
-            progress
+            progress +
+            (medals
+              ? "<div><small>Osiągnięcia miesiąca</small><br>" +
+                medals +
+                "</div>"
+              : "") +
+            (perks
+              ? "<div><strong>Nagrody rang · odbiór u administracji</strong><br>" +
+                perks +
+                "</div>"
+              : "")
           : "";
         let url =
           c.platform === "Twitch"
