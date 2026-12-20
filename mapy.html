@@ -532,6 +532,263 @@
         transition: none !important;
       }
     }
+
+    .find {
+      position: relative;
+      width: min(350px, 100%);
+      z-index: 5;
+    }
+    #q {
+      width: 100%;
+      font: inherit;
+      font-size: 16px;
+      background: #171d1c;
+      color: white;
+      border: 1px solid #5b625e;
+      border-radius: 6px;
+      padding: 12px 40px 12px 38px;
+    }
+    .find:before {
+      content: "";
+      position: absolute;
+      left: 15px;
+      top: 15px;
+      width: 10px;
+      height: 10px;
+      border: 2px solid var(--gold);
+      border-radius: 50%;
+    }
+    .find:after {
+      content: "";
+      position: absolute;
+      top: 28px;
+      left: 26px;
+      width: 7px;
+      height: 2px;
+      background: var(--gold);
+      transform: rotate(45deg);
+    }
+    #results {
+      position: absolute;
+      top: 100%;
+      width: 100%;
+      background: #151b19;
+      max-height: 42vh;
+      overflow: auto;
+      border: 1px solid #59605c;
+      box-shadow: 0 12px 30px #000b;
+    }
+    #results button,
+    #results p {
+      display: flex;
+      width: 100%;
+      padding: 10px 14px;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid #37413d;
+      text-align: left;
+    }
+    #results button:is(:hover, :focus) {
+      background: #2b3632;
+    }
+    #results small {
+      letter-spacing: 0.5px;
+      font-size: 10px;
+    }
+    #towns {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+    .town {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      width: 20px;
+      height: 20px;
+      display: grid;
+      place-items: center;
+      pointer-events: auto;
+      color: #fff4db;
+      outline-offset: 3px;
+      padding: 0;
+    }
+    .town:before {
+      content: "";
+      border-radius: 50%;
+      width: 7px;
+      height: 7px;
+      background: currentColor;
+      border: 2px solid #101818;
+      box-shadow: 0 0 0 1px #fff9;
+    }
+    .town.hub:before {
+      border-radius: 1px;
+      transform: rotate(45deg);
+      width: 9px;
+      height: 9px;
+    }
+    .town span {
+      position: absolute;
+      top: 19px;
+      font:
+        600 clamp(11px, 1vw, 16px)/1.2 Georgia,
+        serif;
+      letter-spacing: 0.25px;
+      white-space: nowrap;
+      pointer-events: auto;
+      text-shadow:
+        1px 1px 3px #000,
+        -1px -1px 2px #000;
+      background: #091312ae;
+      padding: 2px 6px;
+      border-radius: 3px;
+    }
+    .town.up span {
+      top: auto;
+      bottom: 19px;
+    }
+    .town:is(:hover, :focus, [aria-pressed="true"]) {
+      z-index: 2;
+      color: #ffb660;
+    }
+    .town:is(:hover, :focus, [aria-pressed="true"]) span {
+      background: var(--gold);
+      color: #191b16;
+      text-shadow: none;
+    }
+    .town[aria-pressed="true"]:after {
+      content: "";
+      position: absolute;
+      inset: -1px;
+      border-radius: 50%;
+      border: 1px solid var(--gold);
+    }
+    .cityMode #labels,
+    .zoomed:not(.hideCities) #labels,
+    .hideCities #towns {
+      display: none;
+    }
+    .cityMode .zone {
+      fill-opacity: 0.09;
+      stroke-opacity: 0.55;
+    }
+    #mode {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      z-index: 2;
+      display: flex;
+      background: #111917ef;
+      border: 1px solid #586362;
+      border-radius: 5px;
+      padding: 3px;
+    }
+    #mode button {
+      border-radius: 3px;
+      padding: 6px 11px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    #mode button[aria-pressed="true"] {
+      background: #e8dfc7;
+      color: #181e1c;
+    }
+    #view:fullscreen #exit {
+      top: auto;
+      bottom: 14px;
+      right: 80px;
+    }
+    #view:after {
+      z-index: 1;
+    }
+    #townInfo {
+      background: #242b28;
+      border-left: 3px solid var(--gold);
+      padding: 10px 12px;
+      font-size: 13px;
+      color: #d5d9d4;
+    }
+    #townInfo strong {
+      font-size: 18px;
+      color: #fff5da;
+    }
+    #townInfo button {
+      float: right;
+      font-size: 18px;
+    }
+    #nearby {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    #nearby button {
+      font-size: 13px;
+      border: 1px solid #535d55;
+      padding: 6px 10px;
+      border-radius: 3px;
+    }
+    #nearby button:hover {
+      border-color: var(--gold);
+    }
+    @media (max-width: 860px) {
+      .intro {
+        flex-wrap: wrap;
+      }
+      .find {
+        width: 100%;
+      }
+      .town span {
+        font-size: 11px;
+        padding: 2px 3px;
+      }
+      #mode {
+        top: 3px;
+        right: 3px;
+      }
+      #mode button {
+        padding: 4px 7px;
+      }
+    }
+    @media (max-width: 600px) {
+      .town span {
+        font-size: clamp(9px, 2.6vw, 12px);
+        padding: 1px 2px;
+        letter-spacing: 0;
+      }
+      .town:before {
+        width: 5px;
+        height: 5px;
+      }
+      .town.hub:before {
+        width: 6px;
+        height: 6px;
+      }
+      .town span {
+        top: 16px;
+      }
+      .town.up span {
+        bottom: 16px;
+      }
+      .zoomed .town span {
+        font-size: 13px;
+      }
+      .compact:not(.cityMode, .zoomed) .town span {
+        display: none;
+      }
+      .town {
+        width: 18px;
+        height: 18px;
+      }
+      .intro {
+        gap: 9px;
+      }
+      #q {
+        padding-block: 10px;
+      }
+      #mode button {
+        font-size: 11px;
+      }
+    }
   </style>
   <main>
     <header>
@@ -547,7 +804,17 @@
         <div class="tag">Sezon 01 &nbsp; / &nbsp; Kentucky i pogranicze</div>
         <h1>Mapa geopolityczna</h1>
       </div>
-      <p>Wybierz obszar na mapie lub z listy poniżej.</p>
+      <form class="find" autocomplete="off">
+        <input
+          type="search"
+          id="q"
+          placeholder="Szukaj miejscowości lub regionu…"
+          aria-label="Szukaj miejscowości lub regionu"
+          aria-expanded="false"
+          aria-controls="results"
+        />
+        <div id="results" hidden></div>
+      </form>
     </div>
     <div class="layout">
       <div class="left">
@@ -581,6 +848,11 @@
               <g id="regions"></g>
               <g id="labels"></g>
             </svg>
+            <div id="towns"></div>
+          </div>
+          <div id="mode" aria-label="Warstwy">
+            <button>Atlas</button><button>Miasta</button
+            ><button>Dystrykty</button>
           </div>
           <span class="corner">+ &nbsp; GF / KY – 01</span>
           <svg class="compass" viewBox="0 0 60 76" fill="currentColor">
@@ -625,19 +897,22 @@
             <small id="type"></small>
             <h2 id="name"></h2>
           </div>
+          <div id="townInfo" hidden></div>
           <p id="desc"></p>
           <div class="factions">
             <small id="group"></small>
             <div id="factions"></div>
           </div>
+          <div id="nearby"></div>
           <a id="lore" class="cta">Czytaj pełne lore <span>↗</span></a>
         </div>
       </aside>
     </div>
     <nav id="list" aria-label="Wybór obszaru"></nav>
     <footer>
-      <span>◆ 6 regionów &nbsp; ▧ 1 strefa neutralna</span
-      ><span>Mapa fabularna • drogi i teren orientacyjne</span>
+      <span
+        >● 14 miejscowości &nbsp; ◆ 6 regionów &nbsp; ▧ 1 strefa neutralna</span
+      ><span>Mapa fabularna • położenie miejscowości i drogi orientacyjne</span>
     </footer>
   </main>
   <script>
@@ -714,8 +989,123 @@
         "562,220 598,200 655,172 687,181 722,194 750,211 718,231 699,249 680,261 625,238 600,226",
       ],
     ];
+    // Coordinates in the season atlas, not game tiles.
+    const towns = [
+      [
+        "Brandenburg",
+        435,
+        102,
+        9,
+        1,
+        "Na północnym skraju Redwood, przy zakolu rzeki.",
+      ],
+      [
+        "Ekron",
+        176,
+        142,
+        5,
+        0,
+        "Pośród pól na północny zachód od Harvest Creek.",
+      ],
+      [
+        "Irvington",
+        67,
+        310,
+        7,
+        0,
+        "Zachodni kraniec mapy, przy drodze na wschód przez tereny rolnicze.",
+      ],
+      [
+        "Echo Creek",
+        269,
+        267,
+        4,
+        0,
+        "Niewielka miejscowość wśród rancz i pastwisk Harvest Creek.",
+      ],
+      [
+        "Raven Creek",
+        179,
+        414,
+        13,
+        0,
+        "Dawna nazwa miasta Blackwater. Na mapie zachowano historyczną nazwę, pod którą znają je gracze.",
+      ],
+      [
+        "Rosewood",
+        360,
+        367,
+        8,
+        1,
+        "Na podejściu do March Ridge od północnego zachodu.",
+      ],
+      [
+        "March Ridge",
+        416,
+        477,
+        6,
+        0,
+        "Leśna osada, w której ocalali z Meridian odbudowują domy po wojnie.",
+      ],
+      [
+        "Lake Ivy",
+        505,
+        343,
+        7,
+        0,
+        "Osada nad jeziorem i miejsce podpisania Układu z Lake Ivy.",
+      ],
+      [
+        "Fallas Lake",
+        546,
+        259,
+        4,
+        1,
+        "Na skraju Lake Valley, przy drodze biegnącej od strony pól Harvest Creek.",
+      ],
+      [
+        "Riverside",
+        624,
+        185,
+        7,
+        1,
+        "Nad rzeką, przy zachodnim podejściu do przeprawy na pograniczu.",
+      ],
+      [
+        "Muldraugh",
+        646,
+        370,
+        9,
+        0,
+        "Na wschód od Rosewood, przy drodze prowadzącej w stronę West Point.",
+      ],
+      [
+        "West Point",
+        808,
+        348,
+        10,
+        0,
+        "Na południowym brzegu rzeki, na trasie z Muldraugh w stronę Louisville.",
+      ],
+      [
+        "Valley Station",
+        885,
+        283,
+        6,
+        0,
+        "Przy drodze łączącej West Point z Louisville.",
+      ],
+      [
+        "Louisville",
+        934,
+        213,
+        17,
+        1,
+        "Największy z oznaczonych ośrodków miejskich na wschodzie mapy.",
+      ],
+    ];
     const river =
-      "M344 -30 C398 13 425 54 463 77 S511 107 554 118 S585 141 642 157 S720 170 759 207 S687 246 729 274 S741 269 786 303 S833 323 865 341 S935 297 1010 270";
+      "M344 -30 C398 13 425 54 463 77 S511 107 554 118 S585 141 642 157 S720 170 759 207 S687 246 729 274 S741 269 786 303 S833 323 865 341 S871 280 849 248 C830 214 871 206 898 184 S972 144 1010 134";
     function terrain() {
       const ctx = document.querySelector("canvas").getContext("2d"),
         im = ctx.createImageData(2000, 1100),
@@ -810,39 +1200,45 @@
         line(path, "#c6c1a05c", 0.7);
       }
       const routes = [
-        "M-10 389L132 365L206 319L272 268L330 243L429 195L452 182L558 178L656 169L746 120L821 105L966 4",
-        "M0 221L145 258L223 286L312 319L410 358L490 350L574 338L671 312L740 292L851 401L1010 437",
-        "M201 551L241 456L316 416L423 411L484 383L520 347L621 273L659 225L752 211L838 251L987 186",
-        "M292 22L341 97L418 142L489 190L600 226L696 278L775 404L807 555",
-        "M0 154L100 163L180 210L256 323L285 401L399 478L539 503L683 483L785 455L906 491",
-        "M540 0L617 65L735 84L848 125L925 175L1000 185",
+        "M-10 333L67 310L109 285L151 285L244 266L269 267L331 243L435 180L435 102L419 83L368 67",
+        "M42 70L176 142L197 187L269 267L292 312L360 367L410 358L505 343L574 338L646 370L730 370L808 348L850 353L881 312L885 283L913 263L934 213L1010 202",
+        "M130 560L179 414L247 409L316 416L360 367L416 477L469 463L588 399L646 370L676 301L743 281L760 237L756 211L811 131L966 4",
+        "M0 450L179 414L210 379L269 267L175 230L176 142L255 101L358 87L435 102L475 150L548 172L624 185L655 165L725 121L811 131",
+        "M67 310L104 360L179 414L225 475L350 502L416 477L513 550",
+        "M360 367L411 307L470 299L546 259L624 185L685 202L756 211",
+        "M546 259L613 276L676 301L750 333L808 348L938 428L1010 439",
+        "M505 343L551 328L546 259L434 197L352 190L297 180L176 142",
+        "M646 370L640 473L725 550",
+        "M934 213L966 307L945 388L1000 414",
       ];
       for (let path of routes) {
         line(path, "#141815", 3.3);
         line(path, "#d7c799ac", 1.45);
       }
-      for (let [x, y, size] of [
-        [420, 463, 6],
-        [433, 163, 14],
-        [551, 330, 9],
-        [213, 243, 4],
-        [177, 410, 10],
-        [811, 131, 8],
-        [523, 200, 5],
-        [710, 349, 6],
-        [345, 335, 5],
-        [70, 290, 5],
-      ]) {
+      for (let [, x, y, size] of towns) {
         ctx.save();
         ctx.translate(x, y);
         ctx.rotate(-0.43);
+        for (let a = -size; a <= size; a += 3) {
+          const reach = Math.sqrt(size * size - a * a);
+          line(
+            "M" + a * 5 + " " + -reach * 4 + "v" + reach * 8,
+            "#cfc59980",
+            0.8,
+          );
+          line(
+            "M" + -reach * 5 + " " + a * 4 + "h" + reach * 10,
+            "#cfc59975",
+            0.7,
+          );
+        }
         for (let a = -size; a < size; a++)
           for (let b = -size; b < size; b++)
             if (a * a + b * b < size * size * r() * 1.6) {
               ctx.fillStyle = "#101715bb";
-              ctx.fillRect(a * 6, b * 5, 5, 4);
+              ctx.fillRect(a * 5, b * 4, 5, 4);
               ctx.fillStyle = "#d4cbae99";
-              ctx.fillRect(a * 6, b * 5, 2 + r() * 2, 1 + r() * 2);
+              ctx.fillRect(a * 5, b * 4, 2 + r() * 2, 1 + r() * 2);
             }
         ctx.restore();
       }
@@ -917,28 +1313,191 @@
       b.style.setProperty("--tone", color);
       b.onclick = () => {
         choose(i);
+        if (mode === 1) layers(0);
         if (scale > 1) focusZone();
       };
       $("list").append(b);
     });
-    for (const [x, y, t] of [
-      [415, 476, "March Ridge"],
-      [500, 340, "Lake Ivy"],
-      [362, 283, "Fallas Lake"],
-    ]) {
-      $("labels").innerHTML +=
-        '<g class="mark" transform="translate(' +
-        x +
-        " " +
-        y +
-        ')"><circle r="4" fill="#efe9d4" stroke="#181c1d" stroke-width="2"/><text class="tiny" y="18">' +
-        t +
-        "</text></g>";
+    let current = -1,
+      mode = innerWidth <= 600 ? 1 : 0;
+    const townSlug = (i) => towns[i][0].toLowerCase().replaceAll(" ", "-");
+    const zoneOf = towns.map(([, a, b]) =>
+      data.findIndex((_, j) => $("z" + j).isPointInFill(new DOMPoint(a, b))),
+    );
+    const makeButton = (name, action) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.textContent = name;
+      b.onclick = action;
+      return b;
+    };
+    function layers(v) {
+      mode = v;
+      sheet.classList.toggle("cityMode", v === 1);
+      sheet.classList.toggle("hideCities", v === 2);
+      [...$("mode").children].forEach((b, j) =>
+        b.setAttribute("aria-pressed", j === mode),
+      );
     }
+    [...$("mode").children].forEach((b, j) => (b.onclick = () => layers(j)));
+    layers(mode);
+    towns.forEach(([name, a, b, size, up], i) => {
+      const marker = makeButton("", () => locate(i));
+      marker.className = "town" + (up ? " up" : "") + (size >= 9 ? " hub" : "");
+      marker.style.left = a / 10 + "%";
+      marker.style.top = b / 5.5 + "%";
+      const label = document.createElement("span");
+      label.textContent = name;
+      marker.append(label);
+      $("towns").append(marker);
+    });
+    function centerCity(i) {
+      const [, a, b] = towns[i];
+      scale = Math.min(5, Math.max(2.35, 1.55 / base));
+      x = view.clientWidth / 2 - a * base * scale;
+      y = view.clientHeight / 2 - b * base * scale;
+      draw();
+    }
+    function locate(i) {
+      let [name, a, b, , , desc] = towns[i],
+        region = zoneOf[i];
+      choose(region < 0 ? 2 : region);
+      current = i;
+      if (mode === 2) layers(0);
+      $("towns").children[i].setAttribute("aria-pressed", "true");
+      $("townInfo").hidden = false;
+      $("townInfo").innerHTML =
+        '<button aria-label="Zamknij kartę miejscowości">×</button><strong>' +
+        name +
+        "</strong><br>" +
+        desc;
+      $("townInfo").firstChild.onclick = () => {
+        choose(region < 0 ? 2 : region);
+        fit();
+      };
+      if (region < 0) {
+        $("number").textContent = "Kentucky";
+        $("name").textContent = name;
+        $("type").textContent = "Poza granicami dystryktów";
+        $("townInfo").querySelector("strong").remove();
+        $("townInfo").querySelector("br").remove();
+        $("desc").hidden = true;
+        $("group").parentNode.hidden = true;
+        document.body.style.setProperty("--accent", "#ffc078");
+        $("photo").src = document
+          .querySelector("canvas")
+          .toDataURL("image/jpeg", 0.85);
+        $("lore").href = "/#lore-grayfall";
+        $("lore").firstChild.textContent = "Poznaj lore Grayfalla ";
+        $("nearby").replaceChildren(
+          ...towns
+            .map((t, j) => j)
+            .filter((j) => j !== i)
+            .sort(
+              (j, k) =>
+                Math.hypot(towns[j][1] - a, towns[j][2] - b) -
+                Math.hypot(towns[k][1] - a, towns[k][2] - b),
+            )
+            .slice(0, 3)
+            .map((j) => makeButton(towns[j][0], () => locate(j))),
+        );
+        const title = document.createElement("small");
+        title.textContent = "W pobliżu";
+        title.style.width = "100%";
+        $("nearby").prepend(title);
+        $("z2").classList.remove("active");
+        $("z2").setAttribute("aria-pressed", false);
+        $("list").children[2].setAttribute("aria-pressed", false);
+        $("beacon").style.display = "none";
+      }
+      $("focusMap").textContent = "Zbliż miasto";
+      history.replaceState(null, "", "#" + townSlug(i));
+      centerCity(i);
+    }
+    const q = $("q"),
+      results = $("results"),
+      normal = (t) => t.toLowerCase().replace(/[^a-z0-9]/g, "");
+    function closeResults() {
+      results.hidden = true;
+      q.setAttribute("aria-expanded", false);
+    }
+    const options = [
+      ...towns.map(([name], i) => [name, "Miejscowość", () => locate(i)]),
+      ...data.map(([name], i) => [
+        name,
+        i === 6 ? "Strefa" : "Region",
+        () => {
+          choose(i);
+          layers(0);
+          focusZone();
+        },
+      ]),
+    ];
+    function search() {
+      results.replaceChildren();
+      results.hidden = false;
+      q.setAttribute("aria-expanded", true);
+      for (const [name, type, action] of options
+        .filter(([name]) => normal(name).includes(normal(q.value)))
+        .sort((a, b) => a[0].localeCompare(b[0]))) {
+        const b = makeButton(name, () => {
+          q.value = "";
+          closeResults();
+          action();
+          q.blur();
+        });
+        const tag = document.createElement("small");
+        tag.textContent = type;
+        b.append(tag);
+        results.append(b);
+      }
+      if (!results.children.length)
+        results.innerHTML = "<p>Brak wyników. Spróbuj krótszej nazwy.</p>";
+    }
+    q.onfocus = q.oninput = q.onclick = search;
+    q.form.onsubmit = (e) => {
+      e.preventDefault();
+      results.querySelector("button")?.click();
+    };
+    q.form.onkeydown = (e) => {
+      if (e.key === "Escape") {
+        closeResults();
+        q.blur();
+      }
+      if (["ArrowDown", "ArrowUp"].includes(e.key)) {
+        e.preventDefault();
+        if (results.hidden) search();
+        (e.key === "ArrowDown"
+          ? e.target.nextElementSibling?.closest("button") ||
+            results.querySelector("button")
+          : e.target.previousElementSibling || q
+        )?.focus();
+      }
+    };
+    document.addEventListener("pointerdown", (e) => {
+      if (!q.form.contains(e.target)) closeResults();
+    });
+    q.form.onfocusout = (e) => {
+      if (!q.form.contains(e.relatedTarget)) closeResults();
+    };
     $("labels").innerHTML +=
       '<g id="beacon" class="mark"><circle r="5" fill="#fff"/><circle class="pin" r="9" stroke="#fff" fill="none"/></g>';
     function choose(i) {
       selected = i;
+      current = -1;
+      $("desc").hidden = false;
+      $("group").parentNode.hidden = false;
+      $("beacon").style.display = "";
+      $("townInfo").hidden = true;
+      $("focusMap").textContent = "Zbliż obszar";
+      [...$("towns").children].forEach((el) =>
+        el.setAttribute("aria-pressed", false),
+      );
+      $("nearby").replaceChildren(
+        ...towns.flatMap(([n], j) =>
+          zoneOf[j] === i ? [makeButton("⌖ " + n, () => locate(j))] : [],
+        ),
+      );
       const [name, color, cx, cy, type, desc, groups] = data[i];
       document.body.style.setProperty("--accent", color);
       data.forEach((d, j) => {
@@ -1015,6 +1574,8 @@
         left: x + "px",
         top: y + "px",
       });
+      sheet.classList.toggle("zoomed", scale > 1.8);
+      sheet.classList.toggle("compact", base < 0.69);
       $("zoom").textContent = Math.round(scale * 100) + "%";
       $("minus").disabled = scale <= 1;
       $("plus").disabled = scale >= 5;
@@ -1050,7 +1611,8 @@
     $("plus").onclick = () => zoom(1.35);
     $("minus").onclick = () => zoom(1 / 1.35);
     $("reset").onclick = fit;
-    $("focusMap").onclick = focusZone;
+    $("focusMap").onclick = () =>
+      current < 0 ? focusZone() : centerCity(current);
     $("layer").onclick = (e) => {
       let v = sheet.classList.toggle("quiet");
       e.target.textContent = v ? "Granice" : "Teren";
@@ -1119,9 +1681,20 @@
         }
       };
     });
-    new ResizeObserver(fit).observe(view);
+    let width = 0;
+    new ResizeObserver(() => {
+      if (view.clientWidth !== width || document.fullscreenElement) {
+        width = view.clientWidth;
+        fit();
+        if (current >= 0) centerCity(current);
+      }
+    }).observe(view);
+    const initialCity = towns.findIndex(
+      (_, i) => location.hash === "#" + townSlug(i),
+    );
     let n = data.findIndex((_, i) => location.hash === "#" + slug(i));
     choose(n < 0 ? 2 : n);
     fit();
+    if (initialCity >= 0) locate(initialCity);
   </script>
 </html>
