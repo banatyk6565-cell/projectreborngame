@@ -676,6 +676,7 @@
                 <button onclick="togglePanel()" class="bg-gray-800 hover:bg-gray-700 text-white px-6 py-2.5 rounded-xl text-sm font-semibold transition">
                     Zamknij Panel
                 </button>
+                <a href="/grayfall-hub.html" class="block py-3 text-amber-300">Panel partner&#243;w i ambasador&#243;w &rarr;</a>
                 <a href="/api/auth/logout" id="logout-link" class="hidden bg-red-950/60 hover:bg-red-900/60 border border-red-700/40 text-red-300 px-6 py-2.5 rounded-xl text-sm font-semibold transition">
                     Wyloguj się
                 </a>
@@ -948,6 +949,13 @@
     </header>
 
     <!-- O Projekcie & Status Produkcyjny -->
+    <iframe title="Grayfall Live" loading="lazy" src="/grayfall-hub.html?embed" id="gf-live-widget" style="border:0;width:94%;max-width:1190px;display:block;margin:32px auto;height:200px"></iframe>
+    <script>
+    window.addEventListener('message', e => {
+        const widget = document.getElementById('gf-live-widget');
+        if (e.origin === location.origin && e.source === widget.contentWindow && Number.isFinite(e.data?.gfHubHeight)) widget.style.height = Math.min(30000,Math.max(90,e.data.gfHubHeight))+'px';
+    });
+    </script>
     <section id="o-projekcie" class="relative py-24 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto reveal-on-scroll">
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-start">
             <div>
