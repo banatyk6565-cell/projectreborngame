@@ -659,18 +659,189 @@
           "</article>"
         );
       }
+      const levels = ["Bronze", "Silver", "Gold", "Diamond"];
+      function setup(mode) {
+        const invite = mode === "invite";
+        modal.innerHTML =
+          "<form>" +
+          row(
+            "<h3>" +
+              (invite ? "Zaproś przez ID Discord" : "Rangi miesięczne") +
+              "</h3>",
+            '<button type=button onclick="modal.close()">×</button>',
+          ) +
+          (invite
+            ? '<label>ID Discord<input required inputmode=numeric pattern="[0-9]{17,20}" name=uid></label><p>Wyślij twórcy link do panelu. Po zalogowaniu przez Discord uzupełni profil. Zatwierdzisz go przed publikacją.</p><small>' +
+              esc(location.origin + location.pathname) +
+              "</small>"
+            : levels
+                .map(
+                  (l, i) =>
+                    "<label>" +
+                    l +
+                    ' · godziny<input required type=number min=1 max=744 name=h value="' +
+                    state.tiers[i] +
+                    '"></label>',
+                )
+                .join("") +
+              "<p>Official Partner jest nadawany ręcznie w profilu.</p>") +
+          "<p class=error role=alert></p><button class=hot>" +
+          (invite ? "Utwórz zaproszenie" : "Zapisz progi") +
+          "</button></form>";
+        modal.querySelector("form").onsubmit = (e) => {
+          e.preventDefault();
+          const f = new FormData(e.target);
+          change(
+            mode,
+            "people",
+            null,
+            invite
+              ? { uid: f.get("uid") }
+              : { hours: f.getAll("h").map(Number) },
+          );
+        };
+        modal.showModal();
+      }
+      function board(people) {
+        const sorted = people
+          .filter((c) => !c.pending && !c.hidden && c.seconds > 0)
+          .sort((a, b) => b.seconds - a.seconds);
+        return (
+          head("Ranking ambasadorów", badge(state.day.slice(0, 7))) +
+          (sorted.length
+            ? '<section class="box ladder">' +
+              sorted
+                .map((c, i) =>
+                  row(
+                    "<strong>#" + (i + 1) + "</strong> " + esc(c.name),
+                    duration(c.seconds),
+                  ),
+                )
+                .join("") +
+              "</section>"
+            : empty(
+                "Pierwsze potwierdzone minuty LIVE otworzą ranking miesiąca.",
+              ))
+        );
+      }
+      function duration(sec) {
+        return (
+          Math.floor(sec / 3600) +
+          " h " +
+          Math.floor((sec % 3600) / 60) +
+          " min"
+        );
+      }
+      function connections() {
+        return (
+          '<section class="box"><div class=row><strong>Integracje LIVE</strong>' +
+          btn("Odśwież", "load()") +
+          "</div><div class=signals>" +
+          Object.entries(state.integrations || {})
+            .map(
+              ([k, v]) =>
+                '<span class="' +
+                (v ? "ready" : "") +
+                '">● ' +
+                esc(k) +
+                " · " +
+                (v
+                  ? /status|gry/.test(k)
+                    ? "połączono"
+                    : "ustawiono"
+                  : "brak") +
+                "</span>",
+            )
+            .join("") +
+          "</div><small>Platformy i ogłoszenia pokazują obecność ustawień. Status Discorda jest opcjonalny. Do publikacji potrzebna jest lista graczy i właściwa platforma.</small></section>"
+        );
+      }
       function person(c) {
-        let h = Math.floor(c.seconds / 3600),
-          rank =
-            h >= 80
-              ? "Elite"
-              : h >= 50
-                ? "Gold"
-                : h >= 25
-                  ? "Silver"
-                  : h >= 10
-                    ? "Bronze"
-                    : "Creator";
+        if (c.pending)
+          return (
+            '<article class="box person">' +
+            badge(c.submitted ? "Do zatwierdzenia" : "Zaproszenie") +
+            "<h3>" +
+            esc(
+              c.submitted
+                ? c.name
+                : state.owner
+                  ? c.uid
+                  : "Dołącz do ambasadorów",
+            ) +
+            "</h3><p>" +
+            (state.owner
+              ? c.submitted
+                ? esc(
+                    c.platform +
+                      " · " +
+                      c.channel +
+                      " / gracz " +
+                      c.player +
+                      " / Discord " +
+                      c.uid,
+                  )
+                : "Przekaż twórcy link do panelu. Czekamy na profil."
+              : c.submitted
+                ? "Profil czeka na decyzję właściciela."
+                : "Uzupełnij kanał i identyfikator z serwera.") +
+            "</p><div class=row>" +
+            (!state.owner || c.submitted
+              ? btn(
+                  state.owner ? "Sprawdź profil" : "Uzupełnij profil",
+                  "edit('people','" + c.id + "')",
+                  "hot",
+                )
+              : "") +
+            (state.owner
+              ? btn(
+                  "Cofnij zaproszenie",
+                  "change('remove','people','" + c.id + "')",
+                  "red",
+                )
+              : "") +
+            "</div></article>"
+          );
+        const h = Math.floor(c.seconds / 3600),
+          tiers = state.tiers || [5, 15, 30, 50],
+          level = tiers.filter((t) => h >= t).length,
+          rank = c.partner
+            ? "Official Partner"
+            : levels[level - 1] || "Ambasador";
+        const progress =
+          !c.partner && level < 4
+            ? '<progress max="' +
+              tiers[level] * 3600 +
+              '" value="' +
+              c.seconds +
+              '"></progress><small>Do ' +
+              levels[level] +
+              " · " +
+              duration(tiers[level] * 3600 - c.seconds) +
+              "</small>"
+            : "";
+        const statsBlock = c.mine
+          ? "<div class=facts>" +
+            [
+              ["Łącznie", duration(c.total || 0)],
+              ["Sesje", c.metrics?.sessions || 0],
+              ["Śr. widzów", c.metrics?.avg ?? "—"],
+              ["Rekord", c.metrics?.peak ?? "—"],
+            ]
+              .map(
+                ([label, v]) =>
+                  "<div><small>" +
+                  label +
+                  "</small><strong>" +
+                  v +
+                  "</strong></div>",
+              )
+              .join("") +
+            "</div><small>Sesje i widzowie w tym miesiącu" +
+            (c.signal ? " · Discord wykrył LIVE" : "") +
+            "</small>" +
+            progress
+          : "";
         let url =
           c.platform === "Twitch"
             ? "https://www.twitch.tv/" + c.channel
@@ -692,9 +863,23 @@
           (c.hidden
             ? badge("Ukryty")
             : c.live
-              ? badge("● LIVE · " + c.count, "red")
+              ? badge(
+                  "● LIVE" + (c.count == null ? "" : " · " + c.count),
+                  "red",
+                )
               : badge("Offline")) +
           "</div></div><p>" +
+          (c.live
+            ? '<img class=preview alt="" loading=lazy src="' +
+              (c.platform === "Twitch"
+                ? "https://static-cdn.jtvnw.net/previews-ttv/live_user_" +
+                  esc(c.channel) +
+                  "-640x360.jpg"
+                : "https://i.ytimg.com/vi/" +
+                  esc(c.url.split("=").pop()) +
+                  "/hqdefault.jpg") +
+              '" onerror="this.hidden=true">'
+            : "") +
           esc(c.live ? c.title : c.bio) +
           "</p><small>" +
           h +
@@ -703,6 +888,7 @@
           " min w tym miesiącu<br>" +
           esc(c.schedule) +
           "</small>" +
+          statsBlock +
           (c.mine
             ? "<small>" +
               esc(c.reason || "Czeka na synchronizację") +
@@ -840,6 +1026,7 @@
             : "<p>Obecnie nikt nie nadaje z serwera.</p>";
           if (!embed)
             out +=
+              board(people) +
               head("Pozostali ambasadorzy") +
               cards(people.filter((c) => !c.live));
           if (ads.length)
@@ -924,9 +1111,23 @@
                       "● " + mine.filter((c) => c.live).length + " LIVE",
                       "red",
                     ),
-                  owner ? btn("＋ Dodaj twórcę", "edit('people')", "hot") : "",
+                  owner
+                    ? "<div class=row>" +
+                        btn("Zaproś po ID", "setup('invite')", "hot") +
+                        btn("Dodaj ręcznie", "edit('people')") +
+                        btn("Progi rang", "setup('tiers')") +
+                        "</div>"
+                    : "",
                 ) +
-                cards(mine.sort((a, b) => b.seconds - a.seconds)) +
+                (owner && page === "people" ? connections() : "") +
+                cards(
+                  mine.sort(
+                    (a, b) =>
+                      Number(!!b.pending) - Number(!!a.pending) ||
+                      b.seconds - a.seconds,
+                  ),
+                ) +
+                (page === "people" ? board(people) : "") +
                 (owner
                   ? "<p>Ostatnia synchronizacja • " +
                     (state.checked
@@ -1041,7 +1242,7 @@
             )
             .join("");
         const brands = opts(state.ads.filter(enabled)),
-          authors = opts(state.people.filter((c) => !c.hidden));
+          authors = opts(state.people.filter((c) => !c.hidden && !c.pending));
         if (!brands || !authors)
           return alert("Potrzebujesz aktywnej kampanii i widocznego twórcy.");
         modal.innerHTML =
@@ -1069,6 +1270,8 @@
       function edit(kind, id) {
         const a = state[kind].find((x) => x.id === id) || {},
           ad = kind === "ads";
+        if (a.pending && !a.submitted) a.name = "";
+        const onboarding = state.owner || a.pending;
         function f(k, label, type = "text", opt = "", def = "") {
           return (
             "<label>" +
@@ -1090,19 +1293,21 @@
             "<h3>" + (ad ? "Kampania" : "Profil ambasadora") + "</h3>",
             '<button type=button onclick="modal.close()">×</button>',
           ) +
-          (state.owner
+          (onboarding
             ? f(
                 "name",
                 ad ? "Nazwa partnera / kampanii" : "Nick",
                 "text",
                 "required maxlength=60",
               ) +
-              f(
-                "uid",
-                "ID Discord • dostęp do panelu",
-                "text",
-                'required pattern="[0-9]{17,20}"',
-              )
+              (state.owner
+                ? f(
+                    "uid",
+                    "ID Discord • dostęp do panelu",
+                    "text",
+                    'required pattern="[0-9]{17,20}"' + (id ? " readonly" : ""),
+                  )
+                : "")
             : "") +
           (ad
             ? f("url", "Link docelowy HTTPS", "url", "required") +
@@ -1128,7 +1333,7 @@
               "<label><input type=checkbox name=enabled " +
               (a.enabled !== false ? "checked" : "") +
               "> Publikuj w terminie kampanii</label>"
-            : (state.owner
+            : (onboarding
                 ? f(
                     "player",
                     "ID gracza z integracji serwera",
@@ -1145,12 +1350,23 @@
                     "required",
                   )
                 : "") +
-              f("video", "YouTube • ID bieżącego LIVE (11 znaków)") +
+              (state.owner
+                ? "<label><input type=checkbox name=partner " +
+                  (a.partner ? "checked" : "") +
+                  "> Official Partner</label>"
+                : "") +
+              f("video", "YouTube • link lub ID bieżącego LIVE") +
               f("bio", "O mnie", "text", "maxlength=280") +
               f("schedule", "Najbliższa transmisja") +
               f("avatar", "Avatar • adres obrazu HTTPS", "url") +
               "<small>W tytule dodaj #Grayfall. Gra na Twitchu lub w tytule YouTube musi być oznaczona jako Project Zomboid.</small>") +
-          "<p class=error role=alert></p><button class=hot>Zapisz</button></form>";
+          "<p class=error role=alert></p><button class=hot>" +
+          (a.pending
+            ? state.owner
+              ? "Zatwierdź i opublikuj"
+              : "Prześlij do zatwierdzenia"
+            : "Zapisz") +
+          "</button></form>";
         modal.querySelector("form").onsubmit = async (e) => {
           e.preventDefault();
           let data = Object.fromEntries(new FormData(e.target));
@@ -1198,6 +1414,49 @@
       load();
     </script>
     <style>
+      .ladder .row {
+        padding: 10px 0;
+        border-bottom: 1px solid var(--line);
+        overflow-wrap: anywhere;
+      }
+      .ladder strong {
+        color: var(--accent);
+        margin-right: 12px;
+      }
+      .signals {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin: 12px 0;
+        color: #ffb586;
+        font-size: 13px;
+      }
+      .signals .ready {
+        color: #69d9af;
+      }
+      .facts {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+        background: #101217;
+        border-radius: 10px;
+        padding: 14px;
+      }
+      .facts strong,
+      .facts small {
+        display: block;
+      }
+      progress,
+      .preview {
+        width: 100%;
+        accent-color: var(--accent);
+      }
+      .preview {
+        aspect-ratio: 16/9;
+        object-fit: cover;
+        border-radius: 8px;
+        margin-bottom: 8px;
+      }
       .stack,
       .report {
         display: grid;
