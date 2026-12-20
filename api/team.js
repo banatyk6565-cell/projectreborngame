@@ -1,6 +1,7 @@
 const { readJson } = require('../lib/admin-store');
 
 module.exports = async function handler(req, res) {
+  if (req.query?.hub === "1") return require("../lib/grayfall-hub")(req, res);
   if (req.method !== 'GET') {
     res.setHeader('Allow', 'GET');
     return res.status(405).json({ error: 'Metoda niedozwolona.' });
