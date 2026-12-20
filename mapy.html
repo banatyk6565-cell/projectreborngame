@@ -1,0 +1,1127 @@
+<!doctype html>
+<html lang="pl">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width, initial-scale=1"
+  /><title>Kentucky • Atlas dystryktów | Project Grayfall</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      color: #ede9dd;
+      background:
+        radial-gradient(ellipse at 30% 5%, #212623, transparent 55%), #0d1010;
+      font:
+        15px/1.5 system-ui,
+        sans-serif;
+      --line: #393f3c;
+      --gold: #ffbf69;
+      --mute: #a9b0aa;
+      --accent: #b4db72;
+    }
+    main {
+      width: min(1660px, 96%);
+      margin: auto;
+    }
+    header,
+    .row,
+    .tools,
+    footer,
+    .brand {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    header {
+      padding: 18px 0;
+      border-bottom: 1px solid var(--line);
+    }
+    .brand {
+      font: bold 23px/1 Arial;
+      letter-spacing: -1px;
+      gap: 9px;
+      color: white;
+    }
+    .brand svg {
+      width: 34px;
+    }
+    .brand small {
+      font-size: 9px;
+      display: block;
+      letter-spacing: 4px;
+    }
+    small,
+    .tag,
+    footer,
+    .tools span {
+      font: 600 11px/1.5 monospace;
+      letter-spacing: 1.55px;
+      text-transform: uppercase;
+      color: var(--mute);
+    }
+    a {
+      text-decoration: none;
+      color: inherit;
+    }
+    button,
+    a {
+      cursor: pointer;
+    }
+    button {
+      color: inherit;
+      background: transparent;
+      border: none;
+      font: inherit;
+    }
+    a:hover,
+    button:hover {
+      color: var(--gold);
+    }
+    .back {
+      font-size: 14px;
+    }
+    .tag {
+      color: var(--gold);
+    }
+    .intro {
+      padding: 23px 0 20px;
+      align-items: end;
+    }
+    h1,
+    h2,
+    p {
+      margin: 0;
+    }
+    h1,
+    h2 {
+      font:
+        800 clamp(28px, 3vw, 49px)/1.12 Arial,
+        sans-serif;
+      letter-spacing: -1.6px;
+    }
+    h1 {
+      margin-top: 5px;
+    }
+    .intro p {
+      font-size: 14px;
+      color: #bdc3bd;
+    }
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) clamp(315px, 24vw, 390px);
+      border: 1px solid #505651;
+      background: #151918;
+      box-shadow: 0 12px 50px #0005;
+    }
+    .left {
+      min-width: 0;
+      display: grid;
+      grid-template-rows: 1fr auto;
+    }
+    .tools {
+      background: #161b19;
+      padding: 8px 14px;
+      border-top: 1px solid var(--line);
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+    .tools button {
+      background: #232925;
+      border: 1px solid #414a45;
+      border-radius: 4px;
+      min-width: 36px;
+      height: 36px;
+      padding: 0 10px;
+      font-size: 14px;
+    }
+    .tools span {
+      letter-spacing: 0;
+      padding: 0 4px;
+    }
+    .tools button:active {
+      background: #444;
+    }
+    .tools div {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    #view {
+      position: relative;
+      overflow: hidden;
+      touch-action: none;
+      user-select: none;
+      min-height: clamp(420px, 39vw, 760px);
+      background: #101819;
+      cursor: grab;
+    }
+    #view:active {
+      cursor: grabbing;
+    }
+    #view:after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      box-shadow: inset 0 0 65px #030604b0;
+      pointer-events: none;
+    }
+    #sheet {
+      position: absolute;
+      transform-origin: 0 0;
+    }
+    canvas,
+    svg#ink {
+      width: 100%;
+      height: 100%;
+      position: absolute;
+      inset: 0;
+    }
+    #ink text {
+      pointer-events: none;
+      text-anchor: middle;
+      paint-order: stroke;
+      stroke: #0c1415;
+      stroke-width: 4;
+      stroke-linejoin: round;
+      fill: #fff8df;
+      font: bold 20px Arial;
+      letter-spacing: 1.1px;
+    }
+    #ink .code {
+      fill: var(--tone);
+      font: 700 14px monospace;
+      letter-spacing: 2px;
+    }
+    #ink .tiny {
+      font: italic 14px Georgia;
+      fill: #ede4cf;
+      stroke-width: 3;
+      letter-spacing: 0.5px;
+    }
+    .zone {
+      fill: var(--tone);
+      fill-opacity: 0.205;
+      stroke: var(--tone);
+      stroke-width: 1.75;
+      cursor: pointer;
+      transition: fill-opacity 0.2s;
+      outline: none;
+    }
+    .zone:hover,
+    .zone:focus-visible {
+      fill-opacity: 0.37;
+      stroke: #fff;
+      stroke-width: 3;
+    }
+    .zone.active {
+      stroke-width: 3;
+      fill-opacity: 0.29;
+      filter: url(#glow);
+    }
+    .quiet .zone:not(.active) {
+      fill-opacity: 0.06;
+      stroke-opacity: 0.55;
+    }
+    .mark {
+      pointer-events: none;
+    }
+    .pin {
+      animation: beat 3s infinite;
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+    @keyframes beat {
+      50% {
+        transform: scale(1.65);
+        opacity: 0.25;
+      }
+    }
+    aside {
+      border-left: 1px solid #474f48;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+    .picture {
+      height: clamp(135px, 12vw, 195px);
+      position: relative;
+      background: #1a2221;
+      overflow: hidden;
+    }
+    .picture img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .picture:after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(transparent 35%, #151918 100%);
+    }
+    .picture span {
+      position: absolute;
+      top: 15px;
+      left: 18px;
+      background: #0d1212e8;
+      color: var(--accent);
+      border-left: 3px solid;
+      padding: 6px 10px;
+      z-index: 1;
+    }
+    .info {
+      padding: 0 22px 22px;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      gap: 15px;
+    }
+    h2 {
+      font-size: clamp(30px, 2.4vw, 39px);
+      letter-spacing: -1px;
+    }
+    .info p {
+      font-size: 14px;
+      color: #ced2cb;
+      line-height: 1.58;
+    }
+    .info small {
+      display: block;
+      color: var(--accent);
+      margin-bottom: 5px;
+    }
+    .factions {
+      padding-top: 13px;
+      border-top: 1px solid var(--line);
+      margin-bottom: 8px;
+    }
+    .factions div {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .factions span {
+      font-size: 13px;
+      background: #242a27;
+      border: 1px solid #3c4540;
+      padding: 4px 8px;
+      border-radius: 3px;
+    }
+    .cta {
+      margin-top: auto;
+      background: var(--accent);
+      color: #101411;
+      display: flex;
+      justify-content: space-between;
+      padding: 12px 15px;
+      font-weight: 700;
+      border-radius: 3px;
+    }
+    .cta:hover {
+      filter: brightness(1.14);
+      color: #000;
+    }
+    nav {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      margin: 14px 0;
+      gap: 7px;
+    }
+    nav button {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      text-align: left;
+      background: #191e1c;
+      border: 1px solid var(--line);
+      padding: 13px 10px;
+      font-size: clamp(12px, 1vw, 16px);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    nav button:before {
+      content: "";
+      background: var(--tone);
+      width: 9px;
+      height: 9px;
+      transform: rotate(45deg);
+      flex-shrink: 0;
+    }
+    nav button[aria-pressed="true"] {
+      border-color: var(--tone);
+      color: var(--tone);
+      background: color-mix(in srgb, var(--tone) 10%, #121615);
+    }
+    footer {
+      font-weight: 400;
+      font-size: 10px;
+      padding-bottom: 18px;
+      flex-wrap: wrap;
+    }
+    .compass {
+      pointer-events: none;
+      position: absolute;
+      right: 13px;
+      bottom: 15px;
+      z-index: 1;
+      width: 52px;
+      color: #e3ddbd;
+    }
+    .corner {
+      position: absolute;
+      top: 12px;
+      left: 15px;
+      pointer-events: none;
+      z-index: 1;
+      color: #e8dfc7;
+      font: 11px monospace;
+      letter-spacing: 1px;
+    }
+    #view:fullscreen {
+      height: 100vh;
+      width: 100vw;
+    }
+    #exit {
+      display: none;
+      position: absolute;
+      right: 12px;
+      top: 12px;
+      z-index: 3;
+      background: #101414ef;
+      padding: 10px;
+    }
+    #view:fullscreen #exit {
+      display: block;
+    }
+    @media (max-width: 1050px) {
+      nav {
+        grid-template-columns: repeat(4, 1fr);
+      }
+      .info {
+        padding: 0 16px 16px;
+        gap: 10px;
+      }
+      .layout {
+        grid-template-columns: minmax(0, 1fr) 290px;
+      }
+    }
+    @media (max-width: 860px) {
+      .layout {
+        display: contents;
+      }
+      main {
+        display: flex;
+        flex-direction: column;
+      }
+      .left {
+        border: 1px solid var(--line);
+      }
+      #view {
+        min-height: 0;
+        aspect-ratio: 1.66;
+      }
+      aside {
+        order: 2;
+        border: 1px solid var(--line);
+        background: #151918;
+      }
+      footer {
+        order: 3;
+        margin-top: 12px;
+      }
+      .intro p {
+        display: none;
+      }
+      .intro {
+        padding: 14px 0;
+      }
+      header {
+        padding: 12px 0;
+      }
+      .picture {
+        height: 142px;
+      }
+      .compass {
+        width: 32px;
+      }
+      .corner {
+        display: none;
+      }
+      .tools button {
+        padding: 0 7px;
+      }
+      .tools {
+        padding: 6px;
+      }
+      nav {
+        margin: 7px 0;
+        gap: 4px;
+      }
+      nav button {
+        padding: 9px 5px;
+        gap: 5px;
+        font-size: 11px;
+      }
+      nav button:before {
+        width: 6px;
+        height: 6px;
+      }
+    }
+    @media (max-width: 560px) {
+      #view {
+        aspect-ratio: 1.66;
+      }
+      .brand {
+        font-size: 18px;
+      }
+      nav {
+        display: flex;
+        flex-wrap: wrap;
+      }
+      nav button {
+        font-size: clamp(10px, 2.8vw, 13px);
+        padding: 11px 4px;
+        flex: auto;
+        justify-content: center;
+      }
+      .tools button {
+        font-size: 12px;
+        min-width: 30px;
+      }
+      .back {
+        font-size: 12px;
+      }
+      .tag {
+        font-size: 10px;
+      }
+      .picture {
+        height: 116px;
+      }
+      .compass {
+        right: 6px;
+        bottom: 5px;
+      }
+      .tools span {
+        padding: 0;
+      }
+      .tools div {
+        gap: 3px;
+      }
+    }
+    @media (max-width: 560px) {
+      #ink text {
+        font-size: 24px !important;
+        letter-spacing: 0;
+      }
+      #ink .tiny {
+        font-size: 18px !important;
+      }
+      #ink .code {
+        font-size: 16px !important;
+      }
+      #labels g:nth-child(7) text {
+        font-size: 17px !important;
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      * {
+        animation: none !important;
+        transition: none !important;
+      }
+    }
+  </style>
+  <main>
+    <header>
+      <a class="brand" href="/"
+        ><svg viewBox="0 0 40 40" fill="#dc4436">
+          <path d="M1 1h38L30 10H10v19h19v-5H17l7-8h15v23H1Z" />
+        </svg>
+        <div><small>PROJECT</small>GRAYFALL</div></a
+      ><a href="/" class="back">← Powrót do strony</a>
+    </header>
+    <div class="intro row">
+      <div>
+        <div class="tag">Sezon 01 &nbsp; / &nbsp; Kentucky i pogranicze</div>
+        <h1>Mapa geopolityczna</h1>
+      </div>
+      <p>Wybierz obszar na mapie lub z listy poniżej.</p>
+    </div>
+    <div class="layout">
+      <div class="left">
+        <div id="view" aria-label="Interaktywna mapa Kentucky">
+          <div id="sheet">
+            <canvas width="2000" height="1100"></canvas>
+            <svg id="ink" viewBox="0 0 1000 550" aria-label="Granice regionów">
+              <defs>
+                <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
+                  <feGaussianBlur stdDeviation="3" result="blur" />
+                  <feMerge>
+                    <feMergeNode in="blur" />
+                    <feMergeNode in="SourceGraphic" />
+                  </feMerge>
+                </filter>
+                <pattern
+                  id="hatch"
+                  width="7"
+                  height="7"
+                  patternUnits="userSpaceOnUse"
+                  patternTransform="rotate(42)"
+                >
+                  <path
+                    d="M0 0V7"
+                    stroke="#f6f2e4"
+                    stroke-width="2"
+                    opacity=".34"
+                  />
+                </pattern>
+              </defs>
+              <g id="regions"></g>
+              <g id="labels"></g>
+            </svg>
+          </div>
+          <span class="corner">+ &nbsp; GF / KY – 01</span>
+          <svg class="compass" viewBox="0 0 60 76" fill="currentColor">
+            <text
+              x="30"
+              y="12"
+              font-family="serif"
+              text-anchor="middle"
+              font-size="15"
+            >
+              N
+            </text>
+            <circle cx="30" cy="45" r="20" fill="none" stroke="currentColor" />
+            <path d="M30 16L35 40 58 45 35 50 30 74 25 50 2 45 25 40Z" />
+            <path
+              fill="#172022"
+              d="M30 21V45L26 41M30 69V45L34 49M6 45H30L26 49M54 45H30L34 41"
+            />
+          </svg>
+          <button id="exit">Wróć do opisu ↙</button>
+        </div>
+        <div class="tools">
+          <div>
+            <button id="minus" aria-label="Oddal">−</button
+            ><span id="zoom">100%</span
+            ><button id="plus" aria-label="Przybliż">+</button
+            ><button id="reset">Całość</button>
+          </div>
+          <div>
+            <button id="layer" aria-pressed="false">Teren</button
+            ><button id="focusMap">Zbliż obszar</button
+            ><button id="full" aria-label="Pełny ekran">⛶</button>
+          </div>
+        </div>
+      </div>
+      <aside aria-live="polite">
+        <div class="picture">
+          <img id="photo" alt="" /><span class="tag" id="number"></span>
+        </div>
+        <div class="info">
+          <div>
+            <small id="type"></small>
+            <h2 id="name"></h2>
+          </div>
+          <p id="desc"></p>
+          <div class="factions">
+            <small id="group"></small>
+            <div id="factions"></div>
+          </div>
+          <a id="lore" class="cta">Czytaj pełne lore <span>↗</span></a>
+        </div>
+      </aside>
+    </div>
+    <nav id="list" aria-label="Wybór obszaru"></nav>
+    <footer>
+      <span>◆ 6 regionów &nbsp; ▧ 1 strefa neutralna</span
+      ><span>Mapa fabularna • drogi i teren orientacyjne</span>
+    </footer>
+  </main>
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const data = [
+      [
+        "Meridian",
+        "#56deef",
+        421,
+        437,
+        "March Ridge • leśne osady",
+        "W lasach wokół March Ridge ocalali po wojnie domowej budują nowy dom. Zapasów ledwo starcza na przetrwanie, a trop zaginionych dysków Sentinel Gate prowadzi właśnie tutaj.",
+        ["Meridian"],
+        "256,431 322,398 369,380 426,354 514,395 579,429 526,464 421,519 331,469",
+      ],
+      [
+        "Redwood",
+        "#81b3ff",
+        475,
+        151,
+        "Strefa skażenia",
+        "Po katastrofie elektrowni pył promieniotwórczy nadal osiada na ulicach. Pod powierzchnią działa kompleks badawczy, o którym milczą oficjalne raporty.",
+        ["Vanguard", "Apex"],
+        "334,147 395,110 449,81 465,89 463,96 520,124 555,132 570,145 617,160 653,169 600,196 564,220 521,241 458,211 408,185",
+      ],
+      [
+        "Lake Valley",
+        "#b2e768",
+        608,
+        305,
+        "Lake Ivy • szlaki handlowe",
+        "Drogi z okolicznych miasteczek zbiegają się w Lake Ivy. Rozwój osady co sezon wystawiają na próbę superkomórki burzowe znad rzeki i Alei Tornad.",
+        ["Trinity Forsaken", "The Hollow Brotherhood"],
+        "425,315 475,292 512,269 548,255 600,226 623,237 680,261 696,270 692,277 718,289 745,291 782,313 709,353 670,375 611,407 536,374 492,348",
+      ],
+      [
+        "Harvest Creek",
+        "#ff8552",
+        275,
+        226,
+        "Rancza • pola uprawne",
+        "Na rozległych pastwiskach rodziny farmerów wciąż utrzymują dawne gospodarstwa. Z tutejszych spichlerzy żyje znaczna część Kentucky. Po każdym napadzie brakuje nasion na kolejny zasiew.",
+        ["Creekland Ranchers", "Covenant"],
+        "124,249 156,232 145,225 156,219 141,212 205,179 207,174 277,140 344,173 341,181 375,198 389,198 433,220 418,239 368,265 302,299 255,321 235,314 244,300 196,279 183,281",
+      ],
+      [
+        "Blackwater",
+        "#ffcd46",
+        193,
+        385,
+        "Dawne Raven Creek",
+        "Gęsta zabudowa dawnego Raven Creek nosi ślady wojny domowej. Żywność trzeba sprowadzać z zewnątrz, a od strony Alei Tornad regularnie nadciągają burze.",
+        ["The Redneck"],
+        "43,403 88,381 155,349 192,328 231,317 283,342 320,359 311,365 322,375 298,384 289,400 253,428 166,470",
+      ],
+      [
+        "Rust Rivers",
+        "#ee87e7",
+        803,
+        143,
+        "Hrabstwo poza Kentucky",
+        "Za rzeką ciągną się umocnienia Rust Rivers. Nieliczne przeprawy prowadzą przez posterunki, które podczas gwałtownych wezbrań wody bywają odcięte od reszty hrabstwa.",
+        ["Rust Raiders", "Rebel Syndicate"],
+        "629,146 674,127 739,99 791,76 840,90 891,108 915,118 936,134 893,155 863,167 841,182 797,196 765,207 752,193 700,171 662,163",
+      ],
+      [
+        "The Crossfire",
+        "#fff5dc",
+        664,
+        213,
+        "Strefa neutralna",
+        "Między Redwood, Lake Valley i rzeką oddzielającą Rust Rivers leży wąski pas neutralnej ziemi. Na obu brzegach krążą różne wersje mapy tego pogranicza.",
+        [],
+        "562,220 598,200 655,172 687,181 722,194 750,211 718,231 699,249 680,261 625,238 600,226",
+      ],
+    ];
+    const river =
+      "M344 -30 C398 13 425 54 463 77 S511 107 554 118 S585 141 642 157 S720 170 759 207 S687 246 729 274 S741 269 786 303 S833 323 865 341 S935 297 1010 270";
+    function terrain() {
+      const ctx = document.querySelector("canvas").getContext("2d"),
+        im = ctx.createImageData(2000, 1100),
+        p = im.data;
+      let seed = 76455;
+      const r = () =>
+          (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296,
+        N = Float32Array.from({ length: 65536 }, r);
+      function noise(x, y) {
+        let a = Math.floor(x),
+          b = Math.floor(y),
+          i = (a + 256 * b) & 65535,
+          u = x - a,
+          v = y - b;
+        u *= u * (3 - 2 * u);
+        v *= v * (3 - 2 * v);
+        return (
+          (N[i] * (1 - u) + N[(i + 1) & 65535] * u) * (1 - v) +
+          (N[(i + 256) & 65535] * (1 - u) + N[(i + 257) & 65535] * u) * v
+        );
+      }
+      let prev = new Float32Array(2000),
+        last = 0;
+      for (let y = 0; y < 1100; y++)
+        for (let x = 0; x < 2000; x++) {
+          const i = (y * 2000 + x) * 4,
+            u = x / 170,
+            v = y / 142,
+            h =
+              noise(u, v) * 0.5 +
+              noise(u * 2.7, v * 2.7) * 0.24 +
+              noise(u * 5, v * 5) * 0.13 +
+              noise(u * 11, v * 11) * 0.065 +
+              noise(u * 23, v * 23) * 0.036 +
+              noise(u * 50, v * 50) * 0.017;
+          const k =
+            (h - last + h - prev[x]) * 1400 +
+            noise(x / 5, y / 5) * 17 +
+            r() * 15 +
+            ((h * 27) % 1 < 0.078 ? 27 : 0) +
+            h * 34;
+          p[i] = 13 + k * 0.66;
+          p[i + 1] = 24 + k * 0.74;
+          p[i + 2] = 22 + k * 0.66;
+          p[i + 3] = 255;
+          prev[x] = last = h;
+        }
+      ctx.putImageData(im, 0, 0);
+      ctx.scale(2, 2);
+      function line(path, color, w) {
+        ctx.lineWidth = w;
+        ctx.strokeStyle = color;
+        ctx.stroke(new Path2D(path));
+      }
+      for (let i = 0; i < 68; i++) {
+        ctx.save();
+        ctx.translate(r() * 1000, r() * 550);
+        ctx.rotate(r() * 0.8 - 0.4);
+        ctx.fillStyle = "#b9aa7544";
+        for (let j = 0; j < 20; j++)
+          ctx.fillRect(
+            Math.floor(r() * 6) * 13,
+            Math.floor(r() * 4) * 7,
+            12,
+            6,
+          );
+        ctx.restore();
+      }
+      for (let i = 0; i < 350; i++) {
+        let x = r() * 1000,
+          y = r() * 550;
+        for (let j = 0; j < 120; j++) {
+          let a = x + (r() + r() - 1) * 40,
+            b = y + (r() + r() - 1) * 28;
+          ctx.fillStyle = "#05130fab";
+          ctx.fillRect(a, b, 1.7, 2.4);
+          ctx.fillStyle = "#95a77555";
+          ctx.fillRect(a, b, 1, 0.85);
+        }
+      }
+      for (let i = 0; i < 52; i++) {
+        let x = r() * 1000,
+          y = r() * 550,
+          t = r() * 6,
+          path = "M" + x + " " + y;
+        for (let j = 0; j < 15; j++) {
+          x += Math.cos(t) * 14;
+          y += Math.sin(t) * 14;
+          t += r() - 0.5;
+          path += "L" + x + " " + y;
+        }
+        line(path, "#c6c1a05c", 0.7);
+      }
+      const routes = [
+        "M-10 389L132 365L206 319L272 268L330 243L429 195L452 182L558 178L656 169L746 120L821 105L966 4",
+        "M0 221L145 258L223 286L312 319L410 358L490 350L574 338L671 312L740 292L851 401L1010 437",
+        "M201 551L241 456L316 416L423 411L484 383L520 347L621 273L659 225L752 211L838 251L987 186",
+        "M292 22L341 97L418 142L489 190L600 226L696 278L775 404L807 555",
+        "M0 154L100 163L180 210L256 323L285 401L399 478L539 503L683 483L785 455L906 491",
+        "M540 0L617 65L735 84L848 125L925 175L1000 185",
+      ];
+      for (let path of routes) {
+        line(path, "#141815", 3.3);
+        line(path, "#d7c799ac", 1.45);
+      }
+      for (let [x, y, size] of [
+        [420, 463, 6],
+        [433, 163, 14],
+        [551, 330, 9],
+        [213, 243, 4],
+        [177, 410, 10],
+        [811, 131, 8],
+        [523, 200, 5],
+        [710, 349, 6],
+        [345, 335, 5],
+        [70, 290, 5],
+      ]) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(-0.43);
+        for (let a = -size; a < size; a++)
+          for (let b = -size; b < size; b++)
+            if (a * a + b * b < size * size * r() * 1.6) {
+              ctx.fillStyle = "#101715bb";
+              ctx.fillRect(a * 6, b * 5, 5, 4);
+              ctx.fillStyle = "#d4cbae99";
+              ctx.fillRect(a * 6, b * 5, 2 + r() * 2, 1 + r() * 2);
+            }
+        ctx.restore();
+      }
+      for (let [w, c] of [
+        [19, "#c2bb8d"],
+        [17, "#162b33"],
+        [13, "#254a5a"],
+        [10, "#1c3947"],
+      ])
+        line(river, c, w);
+      line(
+        "M510 340Q494 336 478 319T483 305Q491 313 504 310T529 323L540 333Z",
+        "#163844",
+        5,
+      );
+      ctx.fillStyle = "#163844";
+      ctx.fill();
+      for (let [x, y] of [
+        [655, 165],
+        [756, 211],
+        [743, 281],
+      ]) {
+        line("M" + (x - 5) + " " + (y + 12) + "l10 -24", "#121818", 6);
+        line("M" + (x - 5) + " " + (y + 12) + "l10 -24", "#ddd0ab", 3);
+      }
+      for (let i = 0; i < 1000; i += 50)
+        line("M" + i + " 0V550 M0 " + i + "H1000", "#ededca25", 0.6);
+    }
+    terrain();
+    let selected = 2,
+      scale = 1,
+      base = 1,
+      x = 0,
+      y = 0;
+    const view = $("view"),
+      sheet = $("sheet"),
+      slug = (i) => data[i][0].toLowerCase().replaceAll(" ", "-");
+    data.forEach(([name, color, cx, cy, type, desc, groups, points], i) => {
+      let code = i === 6 ? "N" : "0" + (i + 1),
+        t = i === 6 ? 15 : 20;
+      $("regions").innerHTML +=
+        '<polygon class="zone" id="z' +
+        i +
+        '" style="--tone:' +
+        color +
+        '" points="' +
+        points +
+        '" role="button" aria-label="' +
+        name +
+        '" tabindex="0"/>' +
+        (i === 6
+          ? '<polygon points="' +
+            points +
+            '" fill="url(#hatch)" pointer-events="none"/>'
+          : "");
+      $("labels").innerHTML +=
+        '<g class="mark" transform="translate(' +
+        cx +
+        " " +
+        cy +
+        ')" style="--tone:' +
+        color +
+        '"><text class="code" y="-7">— ' +
+        code +
+        ' —</text><text y="15" style="font-size:' +
+        t +
+        'px">' +
+        name.toUpperCase() +
+        "</text></g>";
+      const b = document.createElement("button");
+      b.textContent = name;
+      b.style.setProperty("--tone", color);
+      b.onclick = () => {
+        choose(i);
+        if (scale > 1) focusZone();
+      };
+      $("list").append(b);
+    });
+    for (const [x, y, t] of [
+      [415, 476, "March Ridge"],
+      [500, 340, "Lake Ivy"],
+      [362, 283, "Fallas Lake"],
+    ]) {
+      $("labels").innerHTML +=
+        '<g class="mark" transform="translate(' +
+        x +
+        " " +
+        y +
+        ')"><circle r="4" fill="#efe9d4" stroke="#181c1d" stroke-width="2"/><text class="tiny" y="18">' +
+        t +
+        "</text></g>";
+    }
+    $("labels").innerHTML +=
+      '<g id="beacon" class="mark"><circle r="5" fill="#fff"/><circle class="pin" r="9" stroke="#fff" fill="none"/></g>';
+    function choose(i) {
+      selected = i;
+      const [name, color, cx, cy, type, desc, groups] = data[i];
+      document.body.style.setProperty("--accent", color);
+      data.forEach((d, j) => {
+        const a = $("z" + j);
+        a.classList.toggle("active", i === j);
+        a.setAttribute("aria-pressed", j === i);
+        $("list").children[j].setAttribute("aria-pressed", j === i);
+      });
+      $("number").textContent =
+        i === 6
+          ? "N / Pogranicze"
+          : (i === 5 ? "Hrabstwo" : "Dystrykt") + " 0" + (i + 1);
+      $("name").textContent = name;
+      $("type").textContent = type;
+      $("desc").textContent = desc;
+      $("group").textContent = i === 6 ? "Sąsiednie regiony" : "Obecne frakcje";
+      $("factions").replaceChildren(
+        ...(i === 6 ? ["Redwood", "Lake Valley", "Rust Rivers"] : groups).map(
+          (g) => {
+            const s = document.createElement("span");
+            s.textContent = g;
+            return s;
+          },
+        ),
+      );
+      $("lore").href = "/#lore-" + slug(i);
+      $("lore").firstChild.textContent =
+        i === 6 ? "Czytaj o pograniczu " : "Czytaj pełne lore ";
+      $("photo").onerror = () => {
+        $("photo").onerror = null;
+        $("photo").src = document
+          .querySelector("canvas")
+          .toDataURL("image/jpeg", 0.82);
+      };
+      if (i === 6) {
+        const detail = document.createElement("canvas");
+        detail.width = 560;
+        detail.height = 300;
+        detail
+          .getContext("2d")
+          .drawImage(
+            document.querySelector("canvas"),
+            1040,
+            270,
+            560,
+            300,
+            0,
+            0,
+            560,
+            300,
+          );
+        $("photo").src = detail.toDataURL("image/jpeg", 0.9);
+      } else $("photo").src = "/lore-" + slug(i) + ".png";
+      $("beacon").setAttribute(
+        "transform",
+        "translate(" + cx + " " + (cy - 33) + ")",
+      );
+      history.replaceState(null, "", "#" + slug(i));
+      const b = $("list").children[i];
+      $("list").scrollLeft = b.offsetLeft - $("list").offsetLeft - 20;
+    }
+    function draw() {
+      let w = view.clientWidth,
+        h = view.clientHeight,
+        k = base * scale;
+      x = Math.max(0, 1000 * k - w)
+        ? Math.min(0, Math.max(w - 1000 * k, x))
+        : (w - 1000 * k) / 2;
+      y =
+        550 * k > h ? Math.min(0, Math.max(h - 550 * k, y)) : (h - 550 * k) / 2;
+      Object.assign(sheet.style, {
+        width: 1000 * k + "px",
+        height: 550 * k + "px",
+        left: x + "px",
+        top: y + "px",
+      });
+      $("zoom").textContent = Math.round(scale * 100) + "%";
+      $("minus").disabled = scale <= 1;
+      $("plus").disabled = scale >= 5;
+    }
+    function fit() {
+      base = Math.min(view.clientWidth / 1000, view.clientHeight / 550);
+      scale = 1;
+      x = y = 0;
+      draw();
+    }
+    function zoom(f, a = view.clientWidth / 2, b = view.clientHeight / 2) {
+      let old = scale;
+      scale = Math.max(1, Math.min(5, scale * f));
+      x = a - ((a - x) * scale) / old;
+      y = b - ((b - y) * scale) / old;
+      draw();
+    }
+    function focusZone() {
+      const box = $("z" + selected).getBBox();
+      scale = Math.min(
+        5,
+        (0.84 *
+          Math.min(
+            view.clientWidth / box.width,
+            view.clientHeight / box.height,
+          )) /
+          base,
+      );
+      x = view.clientWidth / 2 - (box.x + box.width / 2) * base * scale;
+      y = view.clientHeight / 2 - (box.y + box.height / 2) * base * scale;
+      draw();
+    }
+    $("plus").onclick = () => zoom(1.35);
+    $("minus").onclick = () => zoom(1 / 1.35);
+    $("reset").onclick = fit;
+    $("focusMap").onclick = focusZone;
+    $("layer").onclick = (e) => {
+      let v = sheet.classList.toggle("quiet");
+      e.target.textContent = v ? "Granice" : "Teren";
+      e.target.setAttribute("aria-pressed", v);
+    };
+    $("full").hidden = !document.fullscreenEnabled;
+    $("full").onclick = () => view.requestFullscreen();
+    $("exit").onclick = () => document.exitFullscreen();
+    view.onwheel = (e) => {
+      if (e.ctrlKey) return;
+      e.preventDefault();
+      const rect = view.getBoundingClientRect();
+      zoom(
+        e.deltaY < 0 ? 1.15 : 1 / 1.15,
+        e.clientX - rect.left,
+        e.clientY - rect.top,
+      );
+    };
+    let pts = new Map(),
+      start,
+      moved;
+    const dist = () => {
+      let [a, b] = pts.values();
+      return Math.hypot(a.x - b.x, a.y - b.y);
+    };
+    view.onpointerdown = (e) => {
+      if (e.target.closest("button")) return;
+      start = e;
+      moved = pts.size > 0;
+      pts.set(e.pointerId, e);
+      view.setPointerCapture(e.pointerId);
+    };
+    view.onpointermove = (e) => {
+      let prev = pts.get(e.pointerId);
+      if (!prev) return;
+      if (Math.hypot(e.x - start.x, e.y - start.y) > 5) moved = true;
+      let d = pts.size === 2 ? dist() : 0;
+      pts.set(e.pointerId, e);
+      if (d) {
+        let [a, b] = pts.values(),
+          r = view.getBoundingClientRect();
+        zoom(dist() / d, (a.x + b.x) / 2 - r.left, (a.y + b.y) / 2 - r.top);
+      } else if (moved) {
+        x += e.x - prev.x;
+        y += e.y - prev.y;
+        draw();
+      }
+    };
+    view.onpointerup = (e) => {
+      if (
+        pts.delete(e.pointerId) &&
+        !moved &&
+        start.target.classList.contains("zone")
+      )
+        choose(+start.target.id.slice(1));
+    };
+    view.onpointercancel = (e) => {
+      pts.delete(e.pointerId);
+      moved = true;
+    };
+    data.forEach((_, i) => {
+      $("z" + i).onkeydown = (e) => {
+        if (["Enter", " "].includes(e.key)) {
+          e.preventDefault();
+          choose(i);
+        }
+      };
+    });
+    new ResizeObserver(fit).observe(view);
+    let n = data.findIndex((_, i) => location.hash === "#" + slug(i));
+    choose(n < 0 ? 2 : n);
+    fit();
+  </script>
+</html>
