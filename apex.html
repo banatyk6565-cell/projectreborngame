@@ -10,6 +10,9 @@ header,footer,.line,form,nav,.brand{display:flex;align-items:center;gap:14px}hea
 #map{display:block;width:100%;height:auto;margin:17px auto;border:1px solid var(--l);background:#091918}#lamp{animation:pulse 2s infinite} @keyframes pulse{50%{opacity:.35}}.readout{border-top:1px solid var(--l);padding:12px 0}.readout div{margin-top:5px}footer{border-top:1px solid var(--l)}#trace{width:100%;height:43px}#progress{color:var(--a)}#hint{color:var(--a);border-color:#855536}
 @media(max-width:740px){body{padding:0;display:block;font-size:14px}main{padding:3px;border-radius:0}.grid{display:block}article,header,aside,footer{padding:14px}.brand small,footer span:last-child{display:none}.brand{font-size:23px}.brand svg{width:32px}.brand,header,form{gap:7px}aside{border-left:0;border-top:1px solid var(--l)}#map{max-width:290px}#out{height:40svh;min-height:260px}form button{padding:7px}nav button{padding:7px}input{width:0}small,.line{font-size:11px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
+#out .felix{min-height:100%;border-top:1px dashed var(--a);padding:10px 0}
+.felix button[aria-pressed=true]{background:var(--a);color:#071310}
+.felix p{margin:0;line-height:1.55}
 </style>
 <main><section><header><div class="brand"><svg viewBox="0 0 60 48" fill="currentColor"><path d="M1 46 28 1h5L14 36h12l-6 10zm26 0 13-22 6 10-7 12zm16 0 5-9 5 9zm-9-33 5-9 20 34-5 8z"/></svg>APEX<small>REDWOOD<br>ŁĄCZNOŚĆ WEWNĘTRZNA</small></div><button id="sound">DŹWIĘK · WYŁ.</button></header>
 <div class="grid"><article><div class="line"><span>RW–07 &nbsp; / &nbsp; ARCHIWUM</span><em id="access">GOŚĆ</em></div><h1>Stacja nasłuchowa 07</h1>
@@ -36,8 +39,65 @@ function update(n){phase=n;$('lift').style.transform='translateY('+[0,48,100,154
 function boot(){out.replaceChildren();update(0);print('02:17:04   /   KABINA 01   /   POWRÓT NA POWIERZCHNIĘ');print('„Jeśli winda wróci sama, nie otwieraj drzwi. Najpierw sprawdź, kto ją wezwał.”\n— dr Lena Blackwood');print('Wpisz AKTA, żeby odczytać dziennik windy.\nPOMOC wyświetla listę komend.')}
 function mode(v){secret=v;input.type=v?'password':'text';input.placeholder=v?'Hasło z gry…':'Wpisz komendę…';input.setAttribute('aria-label',v?'Hasło fabularne':'Komenda');$('prompt').textContent=v?'KLUCZ >':'07 >'}
 const hint=['Wpisz AKTA i odczytaj częstotliwość z ostatniego wiersza.','Wpisz RADIO 500.','Co powtarza twój głos? Wpisz HASŁO, a potem ECHO.','Wpisz OTWÓRZ albo BLOKUJ.'];
+function openFelix(){
+  const files=[
+    ['Blackwood','01 / AKTA OSOBOWE  •  DR LENA BLACKWOOD',
+`Redwood, poziom −03. Kierowniczka programu FELIX. Wyłączne prawo wydawania rozkazów oddziałowi F.
+
+Podczas przesłuchania dyrektor Blackwood zeznała, że zamknęła laboratorium po utracie pierwszego zespołu. Tego samego dnia osobiście odebrała sześć kompletów mundurów. Na każdym, pod lewym mankietem, kazała wyszyć imię żołnierza.
+
+„Żeby pamiętali, kim byli przed operacją.”
+
+Dopisek audytora: w rejestrze personelu wszyscy sześcioro figurują jako polegli. Podpis na aktach zgonu należy do niej.`],
+    ['Mutacja','02 / RAPORT Z BADAŃ  •  MUTACJA F',
+`Archiwum obserwacji zombie, zapis 19.
+
+Po raz pierwszy udało się wywołać mutację F. O 02:14 obiekt przestał reagować na ludzi za szybą. Kiedy w sali zgasło światło, na zdjęciu pozostała cienka srebrna linia biegnąca pod skórą. Zespół nazwał ją „drugim cieniem”.
+
+Wszczepy APEX odtworzyły ten sam efekt u całej szóstki. Żołnierze zachowali mowę, pamięć i zdolność samodzielnego podejmowania decyzji.
+
+BLACKWOOD / „Wyniki odporności wpiszcie do osobnego raportu. Chcę, żeby dowództwo przeczytało go w całości.”`],
+    ['Wyniki','03 / RAPORT KOŃCOWY  •  SUPERŻOŁNIERZE APEX',
+`PROGRAM FELIX   /   SUKCES
+Wszczepy aktywne      6/6
+Odporność na zakażenie 6/6
+Przemiany w zombie    0/6
+
+Minęło 90 dni od powrotu oddziału ze Strefy Zamkniętej. U wszystkich sześciu żołnierzy potwierdzono pełną odporność na zakażenie po ugryzieniu. Wszyscy wrócili do służby.
+
+ZATWIERDZAM  /  dr Lena Blackwood
+
+Załącznik prywatny • nagranie z windy
+02:16:51  „Pani doktor, dlaczego na skrzyni jest siedem numerów?”
+02:16:55  „Bo pierwszy wszczep noszę ja.”`]
+  ];
+  tone(310,.35);
+  print('APEX  //  ŚCIŚLE TAJNE  •  FELIX','alert');
+  const box=out.lastElementChild;
+  const tabs=document.createElement('nav'), title=document.createElement('h2'), body=document.createElement('p');
+  box.classList.add('felix');
+  tabs.setAttribute('aria-label','Dokumenty FELIX');
+  body.style.color='var(--c)';
+  title.style.font='bold 14px/1.5 monospace';
+  title.style.margin='16px 0 8px';
+  box.append(tabs,title,body);
+  files.forEach(([label,heading,content],i)=>{
+    const b=document.createElement('button');
+    b.type='button';
+    b.textContent=(i+1)+' · '+label;
+    b.onclick=()=>{
+      for(const item of tabs.children)item.setAttribute('aria-pressed',item===b);
+      title.textContent=heading;
+      body.textContent=content;
+      out.scrollTop+=box.getBoundingClientRect().top-out.getBoundingClientRect().top;
+    };
+    tabs.append(b);
+  });
+  tabs.firstChild.click();
+}
 function run(value){const s=value.trim().toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replaceAll('Ł','L');input.value='';input.focus();if(!s)return;
-tone();if(secret){mode(false);print('KLUCZ > ••••','cmd');if(s!=='ECHO'){tone(100,.5);return print('Odmowa. Wpisz HASŁO, żeby spróbować ponownie.','alert')}update(3);tone(220,1);print('DOSTĘP PRZYZNANY   /   DR LENA BLACKWOOD','alert');print('POZIOM −03   •   STENOGRAM Z KABINY\n02:16:51  [TWÓJ GŁOS]  „Akta.”\n02:16:55  [TWÓJ GŁOS]  „Radio, pięćset.”\n02:16:58  [TWÓJ GŁOS]  „Echo.”');return print('Nagranie kończy się sześć sekund przed powrotem windy.\nKtoś od środka naciska przycisk.\n\nOTWÓRZ  /  BLOKUJ','alert')}
+tone();if(s==='FELIX'){mode(false);return openFelix()}
+if(secret){mode(false);print('KLUCZ > ••••','cmd');if(s!=='ECHO'){tone(100,.5);return print('Odmowa. Wpisz HASŁO, żeby spróbować ponownie.','alert')}update(3);tone(220,1);print('DOSTĘP PRZYZNANY   /   DR LENA BLACKWOOD','alert');print('POZIOM −03   •   STENOGRAM Z KABINY\n02:16:51  [TWÓJ GŁOS]  „Akta.”\n02:16:55  [TWÓJ GŁOS]  „Radio, pięćset.”\n02:16:58  [TWÓJ GŁOS]  „Echo.”');return print('Nagranie kończy się sześć sekund przed powrotem windy.\nKtoś od środka naciska przycisk.\n\nOTWÓRZ  /  BLOKUJ','alert')}
 historyList.push(value);idx=historyList.length;print('07 > '+value,'cmd');
 if(s==='POMOC'||s==='HELP')return print('AKTA         dziennik windy\nRADIO MHz    dostrój odbiornik, np. RADIO 120\nHASŁO        otwórz pole hasła fabularnego\nWSKAZÓWKA    pomoc na bieżącym etapie\nSTATUS       stan kabiny\nCLS          wyczyść ekran\nRESET        zacznij od początku\n↑ ↓ historia komend   •   Esc anuluj hasło');
 if(s==='RESET'){historyList=[];idx=0;return boot()}
