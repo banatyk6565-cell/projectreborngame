@@ -13,6 +13,10 @@ header,footer,.line,form,nav,.brand{display:flex;align-items:center;gap:14px}hea
 #out .felix{min-height:100%;border-top:1px dashed var(--a);padding:10px 0}
 .felix button[aria-pressed=true]{background:var(--a);color:#071310}
 .felix p{margin:0;line-height:1.55}
+.sg-transfer{border:1px solid var(--l);padding:14px;background:#081c1b}
+.sg-transfer p{color:var(--c);min-height:3em;margin:12px 0 0}
+.sg-transfer progress{display:block;width:100%;height:13px;accent-color:var(--c);margin:8px 0 14px}
+.sg-transfer button{margin-left:18px;font-size:12px;padding:5px 9px}
 </style>
 <main><section><header><div class="brand"><svg viewBox="0 0 60 48" fill="currentColor"><path d="M1 46 28 1h5L14 36h12l-6 10zm26 0 13-22 6 10-7 12zm16 0 5-9 5 9zm-9-33 5-9 20 34-5 8z"/></svg>APEX<small>REDWOOD<br>ŁĄCZNOŚĆ WEWNĘTRZNA</small></div><button id="sound">DŹWIĘK · WYŁ.</button></header>
 <div class="grid"><article><div class="line"><span>RW–07 &nbsp; / &nbsp; ARCHIWUM</span><em id="access">GOŚĆ</em></div><h1>Stacja nasłuchowa 07</h1>
@@ -71,12 +75,15 @@ Załącznik prywatny • nagranie z windy
 02:16:51  „Pani doktor, dlaczego na skrzyni jest siedem numerów?”
 02:16:55  „Bo pierwszy wszczep noszę ja.”`]
   ];
+  showFiles('FELIX',files);
+}
+function showFiles(name,files){
   tone(310,.35);
-  print('APEX  //  ŚCIŚLE TAJNE  •  FELIX','alert');
+  print('APEX  //  ŚCIŚLE TAJNE  •  '+name,'alert');
   const box=out.lastElementChild;
   const tabs=document.createElement('nav'), title=document.createElement('h2'), body=document.createElement('p');
   box.classList.add('felix');
-  tabs.setAttribute('aria-label','Dokumenty FELIX');
+  tabs.setAttribute('aria-label','Dokumenty '+name);
   body.style.color='var(--c)';
   title.style.font='bold 14px/1.5 monospace';
   title.style.margin='16px 0 8px';
@@ -86,6 +93,7 @@ Załącznik prywatny • nagranie z windy
     b.type='button';
     b.textContent=(i+1)+' · '+label;
     b.onclick=()=>{
+      cancelTransfer();
       for(const item of tabs.children)item.setAttribute('aria-pressed',item===b);
       title.textContent=heading;
       body.textContent=content;
@@ -95,7 +103,104 @@ Załącznik prywatny • nagranie z windy
   });
   tabs.firstChild.click();
 }
+const sentinelFiles=[
+  ['Vanguard','01 / APEX • OBSERWACJA REDWOOD',
+`ŹRÓDŁO   Obserwator A–12, elektrownia
+CEL      Oddział techniczny Vanguard
+
+Trzecią noc z rzędu przywieźli tę samą stalową ramę. Ustawili ją na środku hali, w miejscu, gdzie przed awarią biegła żółta linia. Z obu stron widać tę samą pustą ścianę.
+
+02:14  W całej hali gaśnie światło.
+02:15  Przez ramę przechodzi patrol. Liczę sześciu.
+02:16  Dowódca melduje powrót siedmiu.
+
+Na nagraniu widać sześciu ludzi. Słychać siedem par butów.
+
+Na skrzyni po ramie odczytałem napis SENTINEL GATE. Pod spodem ktoś kredą dopisał „MERIDIAN”.`],
+  ['Dyski','02 / MERIDIAN • PRZECHWYCONY ROZKAZ',
+`VANGUARD   /   KANAŁ DOWODZENIA
+Adresat: grupa poszukiwawcza, March Ridge
+
+„Osadnik próbował przekazać zawartość dysków przez radio. Ustalić, kto słuchał. Odzyskać oba nośniki. Jeśli na drugim pojawiło się już wasze nazwisko, zostać na miejscu. Pod żadnym pozorem nie wracać do Redwood.”
+
+ADNOTACJA APEX
+Informator zdążył sfotografować ekran osadnika przed przerwaniem transmisji. Ocalały dwa wiersze.
+
+SG–01   REJESTR PRZEJŚĆ
+SG–02   REJESTR POWROTÓW
+
+Nie ustaliliśmy, czy osadnik nadal przebywa w Meridian. Oryginały dysków pozostają poza naszym zasięgiem.`],
+  ['Sentinel Gate','03 / ANALIZA APEX • SENTINEL GATE',
+`Odzyskany fragment rejestru Vanguard
+Identyfikator patrolowy V–117
+
+02:11:08   POWRÓT    REDWOOD
+02:15:08   WEJŚCIE   REDWOOD
+
+Sprawdziliśmy zegar na obu nagraniach. Ten sam sygnał radiowy, ta sama sekunda. Żołnierz wrócił cztery minuty przed wejściem do ramy.
+
+HIPOTEZA APEX
+Sentinel Gate pozwala Vanguard wysyłać ludzi w przeszłość. Wciąż nie wiemy, co dzieje się z człowiekiem, który jeszcze nie zdążył wejść.
+
+Zapis przesłuchania V–117 znajduje się w załączniku Blackwood.`],
+  ['Blackwood','04 / TYLKO DO RĄK DR LENY BLACKWOOD',
+`02:13:41   PRZESŁUCHANIE V–117
+
+— Kto kazał panu wrócić?
+— Pani doktor. Przez radio.
+— Co dokładnie powiedziałam?
+— Żebym nie pozwolił sobie wejść.
+
+[W tle otwierają się drzwi. Drugi głos, również rozpoznany jako V–117.]
+
+— Spóźniłeś się.
+
+DOPISEK ODRĘCZNY  /  L. BLACKWOOD
+„O 02:13 byłam w windzie pod laboratorium. Mój nadajnik leżał na biurku. Proszę zabezpieczyć zapis z 500 MHz i sprawdzić, o której godzinie dopiero wydam ten rozkaz.”`]
+];
+let transfer=null;
+function cancelTransfer(){
+  if(!transfer)return;
+  clearInterval(transfer.timer);
+  transfer.box.remove();
+  transfer=null;
+}
+function downloadSentinel(){
+  print('APEX  //  ŁĄCZE RW–07','alert');
+  const box=out.lastElementChild;
+  box.classList.add('sg-transfer');
+  const status=document.createElement('p'),bar=document.createElement('progress');
+  const pct=document.createElement('strong'),stop=document.createElement('button');
+  bar.max=100;
+  bar.setAttribute('aria-label','Pobieranie akt Sentinel Gate');
+  stop.type='button';
+  stop.textContent='Anuluj [Esc]';
+  stop.onclick=()=>{cancelTransfer();input.focus()};
+  box.append(status,bar,pct,stop);
+  const steps=['Uruchamianie terminalu…','Łączenie z archiwum APEX…','Pobieranie meldunków Vanguard…','Odtwarzanie zapisu z Meridian…','Pobieranie akt Sentinel Gate…','Weryfikacja dokumentów…','Pobrano 4/4 dokumenty'];
+  const start=performance.now();
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function tick(){
+    const elapsed=(performance.now()-start)/(reduced?800:4800);
+    if(elapsed>=1.08){
+      if(box.contains(document.activeElement))input.focus();
+      cancelTransfer();
+      showFiles('SENTINEL GATE',sentinelFiles);
+      return;
+    }
+    const value=Math.min(100,Math.floor(elapsed*100));
+    const msg=steps[Math.floor(value*6/100)];
+    if(status.textContent!==msg){status.textContent=msg;tone(420,.055)}
+    bar.value=value;
+    pct.textContent=value+'%';
+  }
+  transfer={box,timer:setInterval(tick,60)};
+  tick();
+  out.scrollTop=out.scrollHeight;
+}
 function run(value){const s=value.trim().toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replaceAll('Ł','L');input.value='';input.focus();if(!s)return;
+cancelTransfer();
+if(s==='CESAR'){mode(false);return downloadSentinel()}
 tone();if(s==='FELIX'){mode(false);return openFelix()}
 if(secret){mode(false);print('KLUCZ > ••••','cmd');if(s!=='ECHO'){tone(100,.5);return print('Odmowa. Wpisz HASŁO, żeby spróbować ponownie.','alert')}update(3);tone(220,1);print('DOSTĘP PRZYZNANY   /   DR LENA BLACKWOOD','alert');print('POZIOM −03   •   STENOGRAM Z KABINY\n02:16:51  [TWÓJ GŁOS]  „Akta.”\n02:16:55  [TWÓJ GŁOS]  „Radio, pięćset.”\n02:16:58  [TWÓJ GŁOS]  „Echo.”');return print('Nagranie kończy się sześć sekund przed powrotem windy.\nKtoś od środka naciska przycisk.\n\nOTWÓRZ  /  BLOKUJ','alert')}
 historyList.push(value);idx=historyList.length;print('07 > '+value,'cmd');
@@ -113,5 +218,5 @@ if(['OTWORZ','BLOKUJ'].includes(s)&&phase===3){ended=true;tone(85,1.3);const ope
 print('Nieznana komenda. Wpisz POMOC.')}
 let ended=false;document.querySelector('form').onsubmit=e=>{e.preventDefault();if(!secret&&input.value.trim().toUpperCase()==='RESET')ended=false;run(input.value)};
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{mode(false);run(b.textContent)});
-input.onkeydown=e=>{if(e.key==='Escape'){input.value='';mode(false)}if(!secret&&['ArrowUp','ArrowDown'].includes(e.key)){e.preventDefault();idx=Math.max(0,Math.min(historyList.length,idx+(e.key==='ArrowUp'?-1:1)));input.value=historyList[idx]||''}};boot()
+input.onkeydown=e=>{if(e.key==='Escape'){cancelTransfer();input.value='';mode(false)}if(!secret&&['ArrowUp','ArrowDown'].includes(e.key)){e.preventDefault();idx=Math.max(0,Math.min(historyList.length,idx+(e.key==='ArrowUp'?-1:1)));input.value=historyList[idx]||''}};boot()
 </script></html>
