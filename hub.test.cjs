@@ -188,7 +188,9 @@ for line in sys.stdin:
   assert.equal((await tick(["bob", "eva"])).online, 2);
   await tick(["bob", "eva"]);
   assert.equal(alerts, 2);
-  assert.equal((await tick([])).online, 2);
+  const snap = (await req(other)).people.find((x) => x.mine);
+  assert.deepEqual(snap.metrics, { peak: 10, avg: 10, sessions: 1 });
+  assert.equal((await tick([])).online, 0);
   title = "inne";
   assert.equal((await tick(["bob", "eva"])).online, 0);
   let job = {
@@ -222,6 +224,77 @@ for line in sys.stdin:
   assert(result.proof && !("amount" in result));
   assert.equal((await req(null, null, true)).jobs.length, 0);
   await move(own, "paid", 8);
+  const newId = "444444444444444444";
+  const invite = { action: "invite", rev: 9, data: { uid: newId } };
+  await req(uid, invite, false, 403);
+  await req(own, invite);
+  await req(own, { ...invite, rev: 10 }, false, 400);
+  const pending = (await req(newId)).people.find((x) => x.pending);
+  assert(pending.mine);
+  const body = {
+    action: "profile",
+    kind: "people",
+    id: pending.id,
+    rev: 10,
+    data: {
+      uid: other,
+      partner: true,
+      player: "sample",
+      channel: "test",
+      name: "Test",
+    },
+  };
+  await req(other, body, false, 403);
+  await req(newId, body);
+  const review = (await req(own)).people.find((x) => x.pending);
+  assert(review.submitted && review.uid === newId && !review.partner);
+  assert.equal((await req(null, null, true)).people.length, 2);
+  await req(own, {
+    ...body,
+    rev: 11,
+    action: "save",
+    data: { ...body.data, uid: newId },
+  });
+  const pub = await req(null, null, true);
+  assert(pub.people[2].partner && !pub.integrations);
+  assert(!pub.people.some((x) => x.uid || x.player || x.metrics));
+  const tiers = { action: "tiers", rev: 12, data: { hours: [1, 2, 3, 4] } };
+  await req(newId, tiers, false, 403);
+  await req(own, { ...tiers, data: { hours: [2, 2, 3, 4] } }, false, 400);
+  await req(own, tiers);
+  assert.deepEqual((await req(newId)).tiers, [1, 2, 3, 4]);
+  const { streamHint } = await import("./grayfall-bridge.mjs");
+  assert.equal(
+    streamHint([{ type: 1, url: "https://youtube.com/watch?v=abcdefghijk" }]),
+    "abcdefghijk",
+  );
+  assert.equal(
+    streamHint([{ type: 1, url: "https://example.com/abc" }]),
+    false,
+  );
+  await req(uid, {
+    action: "profile",
+    kind: "people",
+    rev: 13,
+    id: pub.people[1].id,
+    data: { video: "" },
+  });
+  title = "#Grayfall";
+  await redis("DEL", "gf:hub:1:lock");
+  const auto = await req(
+    null,
+    {
+      action: "sync",
+      players: ["eva"],
+      connected: true,
+      hints: { [uid]: "abcdefghijk" },
+    },
+    false,
+    200,
+    process.env.GF_BRIDGE_TOKEN,
+  );
+  assert.equal(auto.online, 1);
+  assert(auto.watchIds.includes(uid));
   const roster = (await import("./grayfall-bridge.mjs")).parsePlayers;
   assert.deepEqual(roster("Players connected (2):\n-bob\n-eva"), [
     "bob",
