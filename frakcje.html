@@ -7,29 +7,44 @@ a,summary,small{color:#ebba6f;text-decoration:none}summary,button{cursor:pointer
 h1,h2,p{margin:0 0 12px}h1{font-size:clamp(34px,6vw,74px);letter-spacing:-.05em;line-height:1.04}small,nav strong{font:bold 12px monospace;letter-spacing:2px}
 p,#status{color:#bac3cb}#status{font-size:14px}.line{margin:28px 0}
 input,button,select{font:inherit;border:1px solid #394148;padding:11px 16px;background:#171d22;color:#eee;max-width:100%;border-radius:5px}button:hover,button:focus{border-color:#f7b755}
-#list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:22px}
-article,details{background:#12171c;border:1px solid #283138;border-radius:8px;overflow:hidden}
-article{border-top:3px solid var(--tone);overflow-wrap:anywhere;display:flex;flex-direction:column}
-.cover{background:linear-gradient(130deg,#283136,#15171b);aspect-ratio:4;position:relative}
-.cover img{width:100%;height:100%;object-fit:cover;position:absolute}
-.crest{position:absolute;left:22px;bottom:-32px;background:#0d1217;border:1px solid var(--tone);padding:10px;width:86px;height:86px;border-radius:8px;color:var(--tone);font:bold 38px/64px monospace;text-align:center}
-.crest img{position:static;object-fit:contain;display:block}
-.body{padding:42px 24px 12px}.body small{color:var(--tone)}h2{font-size:29px;letter-spacing:-.03em}
-footer{margin-top:auto;padding:16px 24px;border-top:1px solid #273038;display:flex;gap:24px;flex-wrap:wrap;font-weight:600}
+#list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,455px),1fr));gap:26px}
+article,details{background:#12171c;border:1px solid #293138;border-radius:8px;overflow:hidden}
+article{border-top:2px solid var(--tone);overflow-wrap:anywhere;container-type:inline-size}
+.cover{background:#1c252c;position:relative;display:flex;align-items:end;gap:20px;isolation:isolate;padding:50px 5% 23px;min-height:clamp(196px,26cqw,285px)}
+.cover>img,.shade{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:70% 50%;z-index:-2}
+.shade{z-index:-1;background:linear-gradient(0deg,#070d12eb,transparent 90%),linear-gradient(90deg,#090e13d9,transparent 92%)}
+.crest{width:clamp(66px,13cqw,110px);aspect-ratio:1;flex:none;align-self:center;display:grid;place-items:center;filter:drop-shadow(0 3px 6px #000)}
+.crest img{width:100%;height:100%;object-fit:contain}
+.cover small,.body small{color:var(--tone);letter-spacing:1.6px}
+h2{font-size:clamp(27px,6cqw,52px);line-height:1.04;letter-spacing:-.03em;margin:6px 0}
+.cover p{color:white;margin:6px 0 0;font-style:italic}
+.badge{position:absolute;top:15px;right:4%;font-size:12px;background:#0a1016e0;color:#d5dbe2;padding:5px 12px;border-radius:16px}
+.badge.open{color:#86e1b4}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);background:#192026;padding:16px 0}
+.metric{padding:0 12%;border-left:1px solid #354048;font-size:clamp(18px,3cqw,26px);font-weight:650}
+.metric:first-child{border:0;color:var(--tone)}
+.metric span{display:block;color:#a8b8c5;font:600 11px/1.6 system-ui;letter-spacing:1px}
+.advance{height:4px;background:#333c42}.advance div{background:var(--tone);height:100%}
+.goal{color:#a7bac8;font-size:13px;margin:12px 4% 0}
+.body{padding:20px 4% 24px;display:grid;gap:18px}
+.body p{margin:5px 0 0;color:#e3e7ea;white-space:pre-wrap}
+.body section+section{padding-top:14px;border-top:1px solid #2b353d}
+@container(min-width:650px){.body{grid-template-columns:1.2fr 1fr}.body section+section{padding:0 0 0 20px;border:0;border-left:1px solid #2b353d}.body section:last-child:nth-child(3){padding:15px 0 0;border:0;border-top:1px solid #2b353d;grid-column:1/-1}}
+@media(max-width:600px){main{padding:8px 12px}header{padding:24px 12px}.line{gap:9px;margin:16px 0}.line input{width:100%}.cover{gap:11px}.cover small{font-size:10px}.metric span{letter-spacing:0;font-size:10px}}
 details{margin-top:32px;padding:20px}details p{margin:16px 0}output{display:block;color:#ffce85;margin-top:12px}button:disabled{opacity:.45}
 </style>
 <nav><strong>PROJECT / GRAYFALL</strong><a href="/">← Strona główna</a></nav>
 <main><header><small>KENTUCKY &nbsp; / &nbsp; REJESTR WPŁYWÓW</small><h1>Frakcje fabularne</h1><p>Poznaj ugrupowania, które walczą o wpływy w dystryktach Grayfall.</p></header>
-<div class="line"><input id="q" placeholder="Szukaj frakcji" aria-label="Szukaj frakcji"><select aria-label="Kolejność" id="sort"><option>Największe wpływy</option><option>Alfabetycznie</option></select><span id="status" role="status">Pobieranie rejestru…</span></div>
+<div class="line"><input id="q" placeholder="Szukaj frakcji" aria-label="Szukaj frakcji"><select aria-label="Kolejność" id="sort"><option>Największe wpływy</option><option>Alfabetycznie</option></select><label><input id="openOnly" type="checkbox"> Trwa nabór</label><span id="status" role="status">Pobieranie rejestru…</span></div>
 <section id="list"></section>
 <details id="owner" hidden><summary>Administracja frakcjami • F6</summary>
-<h3>Publikacja z gry • RC11</h3>
-<p>Jako administrator otwórz F6 → Kronika → Raport WWW. Kliknij pole z kodem, naciśnij Ctrl+A, potem Ctrl+C. Wklej cały kod poniżej. Zobaczysz podgląd wszystkich frakcji przed zastąpieniem rejestru.</p>
-<textarea id="code" rows="3" placeholder="GF11|…" aria-label="Publiczny raport z gry" style="width:100%;padding:12px;background:#0a1014;color:white;border:1px solid #536270;resize:vertical"></textarea>
+<h3>Publikacja z gry • RC12</h3>
+<p>Jako administrator otwórz F6 → Kronika → Raport WWW. Kliknij pole z kodem, naciśnij Ctrl+A, potem Ctrl+C. Wklej cały kod poniżej. Opis, nabór i ogłoszenie edytujesz w F6 → Wizytowka. Zobaczysz podgląd wszystkich frakcji przed zastąpieniem rejestru.</p>
+<textarea id="code" rows="3" placeholder="GF12|…" aria-label="Publiczny raport z gry" style="width:100%;padding:12px;background:#0a1014;color:white;border:1px solid #536270;resize:vertical"></textarea>
 <button id="preview">Sprawdź raport</button> <button id="publish" disabled>Opublikuj frakcje</button>
 <output id="feedback" aria-live="polite"></output><div style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:300px;overflow:auto" id="publicPreview"></div>
 <h3>Galeria herbów i panoram</h3>
-<p>Wybierz gotową paczkę RC11 lub RC10, jeśli chcesz zaktualizować grafiki. Ponowna publikacja tej samej galerii nie jest potrzebna.</p>
+<p>Standardowe herby i panoramy są już na stronie. Jeśli frakcja ma własne grafiki, wybierz ZIP z plikami unit_ w katalogu Factions.</p>
 <input type="file" id="mod" accept=".zip"><button id="build" hidden>Pobierz RC10</button>
 <p>Na stronę trafią wyłącznie grafiki z katalogu Factions o obsługiwanych nazwach.</p>
 <button id="arts" disabled>Opublikuj galerię</button>
@@ -38,4 +53,4 @@ details{margin-top:32px;padding:20px}details p{margin:16px 0}output{display:bloc
 <p>Po instalacji moda wskaż plik <b>Zomboid/Lua/Grayfall-F6-public.txt</b> serwera gry. Raport zastępuje cały rejestr. Przed pierwszą publikacją sprawdź nazwy, motta i opisy. Użyj Chrome lub Edge. Automatyczny odczyt wymaga otwartej karty i dostępu do aktualnego pliku.</p>
 <button id="connect">Wybierz plik serwera</button> <button id="stop" disabled>Zatrzymaj</button>
 <output id="report"></output>
-</details></main><script src="/f6-directory.js?v=11"></script></html>
+</details></main><script src="/f6-directory.js?v=12"></script></html>

@@ -85,31 +85,60 @@ let data={items:[]};
 function el(parent,tag,text,cls){const node=document.createElement(tag);if(cls)node.className=cls;if(text)node.textContent=text;parent.append(node);return node}
 function render(){
  const list=$('list');list.replaceChildren();
- const filtered=data.items.filter(x=>x.name.toLowerCase().includes($('q').value.trim().toLowerCase()));
+ const filtered=data.items.filter(x=>(!$('openOnly').checked||(x.recruiting&&x.players<10))&&x.name.toLowerCase().includes($('q').value.trim().toLowerCase()));
  if($('sort').selectedIndex)filtered.sort((a,b)=>a.name.localeCompare(b.name,'pl'));
  $('status').textContent=data.updated?'Frakcje: '+filtered.length+' / '+data.items.length+' • '+new Date(data.updated).toLocaleString('pl-PL'):'Oczekiwanie na pierwszy raport z serwera';
  if(!filtered.length&&data.updated)el(list,'p',data.items.length?'Brak wyników dla tej nazwy.':'Rejestr jest pusty.');
  for(const f of filtered){
   const card=el(list,'article'),cover=el(card,'div','','cover');
   card.style.setProperty('--tone',['#51d4c2','#ffba52','#73baff','#ff7970','#cc96ff','#d3deeb'][f.color-1]);
-  function art(target,k,alt){
-   const img=el(target,'img');img.alt='';img.loading='lazy';img.onerror=()=>{img.remove();if(alt)target.textContent=alt};
-   img.src=api+'&art='+k
+  const level=[1000,2500,5000,10000,20000].filter(n=>f.ip>=n).length;
+  const slots=[1,2,3,5,7,10][level],next=[1000,2500,5000,10000,20000][level],prev=[0,1000,2500,5000,10000,20000][level];
+  const full=f.players>=10,open=f.recruiting&&!full;
+  const fmt=n=>n.toLocaleString('pl-PL');
+  function art(target,k){
+   const img=el(target,'img');img.alt='';img.loading='lazy';
+   const builtin=!k.startsWith('unit_');
+   img.onerror=()=>{img.remove();if(target!==cover)target.textContent=f.name[0]};
+   img.src=builtin?'/f6-art/'+k+'.webp':api+'&art='+k;
+   if(target!==cover&&builtin){
+    img.onload=()=>{
+     target.style.mask='url("'+img.src+'") center / contain no-repeat';
+     target.style.webkitMask=target.style.mask;
+     if(target.style.mask) {target.style.backgroundColor='var(--tone)';img.style.opacity='0'}
+    }
+   }
   }
   art(cover,f.banner===5?'unit_'+f.id+'_banner':'sky'+f.banner);
-  art(el(cover,'div','','crest'),f.logo===10?'unit_'+f.id+'_logo':'sigil'+f.logo,f.name[0]);
+  el(cover,'div','','shade');
+  art(el(cover,'div','','crest'),f.logo===10?'unit_'+f.id+'_logo':'sigil'+f.logo);
+  const title=el(cover,'div');
+  el(title,'small','POZIOM 0'+(level+1)+'   /   '+f.rank.toUpperCase());
+  el(title,'h2',f.name);
+  if(f.motto)el(title,'p','„'+f.motto+'”');
+  if(f.players!=null)el(cover,'div',full?'Komplet':open?'●  Trwa rekrutacja':'Nabór zamknięty',open?'badge open':'badge');
+  const metrics=el(card,'div','','metrics');
+  function metric(label,value){
+   const box=el(metrics,'div','','metric');el(box,'span',label);el(box,'b',value)
+  }
+  metric('WPŁYWY',fmt(f.ip)+' IP');
+  metric('GRACZE',(f.players??'—')+' / 10');
+  metric('PERSONEL NPC',f.npc+' / '+slots);
+  const bar=el(card,'div','','advance');
+  el(bar,'div').style.width=(next?100*(f.ip-prev)/(next-prev):100)+'%';
+  el(card,'div',next?'Do awansu na poziom '+(level+2)+' brakuje '+fmt(next-f.ip)+' IP · kolejny limit NPC: '+[1,2,3,5,7,10][level+1]:'Osiągnięto najwyższy poziom wpływów','goal');
   const body=el(card,'div','','body');
-  el(body,'small',f.rank.toUpperCase());el(body,'h2',f.name);
-  if(f.motto)el(body,'p','„'+f.motto+'”');
-  if(f.description)el(body,'p',f.description);
-  const foot=el(card,'footer');el(foot,'span',f.ip.toLocaleString('pl-PL')+' IP');el(foot,'span','Personel NPC: '+f.npc)
+  function block(label,copy){const sec=el(body,'section');el(sec,'small',label);el(sec,'p',copy)}
+  block('O FRAKCJI',f.description||'Frakcja nie dodała jeszcze opisu.');
+  block('REKRUTACJA',full?'Wszystkie miejsca są zajęte.':f.recruitment||(open?'Wolne miejsca: '+(10-f.players):f.players==null?'Brak informacji o naborze.':'Nabór jest zamknięty.'));
+  if(f.announcement)block('OGŁOSZENIE',f.announcement);
  }
 }
 async function loadList(){
  try{const r=await fetch(api,{cache:'no-store'});if(!r.ok)throw Error();const v=await r.json();if(!Array.isArray(v.items))throw Error();if(v.updated!==data.updated){data=v;render()}else if(!v.updated)render()}
  catch{$('status').textContent='Nie udało się odświeżyć rejestru.'}
 }
-$('q').oninput=render;$('sort').onchange=render;loadList();setInterval(()=>{if(!document.hidden)loadList()},60000);
+$('openOnly').onchange=render;$('q').oninput=render;$('sort').onchange=render;loadList();setInterval(()=>{if(!document.hidden)loadList()},60000);
 fetch('/api/me',{cache:'no-store'}).then(r=>r.json()).then(d=>{if(d.user?.adminAccess?.isOwner)$('owner').hidden=false}).catch(()=>{});
 async function post(body,extra=''){
  const r=await fetch(api+extra,{method:'POST',headers:{'Content-Type':'application/json','X-Grayfall':'f6'},body:JSON.stringify(body)});
@@ -125,7 +154,7 @@ $('mod').onchange=async()=>{
   const map=await unpack(file);
   if(file!==$('mod').files[0])return;
   const root='LakeIvySheriffTablet/Contents/mods/LakeIvySheriffTablet/42/media/';
-  if(map.has(root+'ui/GFRaid/Factions/sky9.png')&&dec.decode(map.get(root+'lua/shared/GFRaid/F6Settings.lua')).match(/RC1[01]/)){
+  if(map.has(root+'ui/GFRaid/Factions/sky9.png')&&dec.decode(map.get(root+'lua/shared/GFRaid/F6Settings.lua')).match(/RC1[012]/)){
    files=map;$('arts').disabled=false;
    $('result').textContent='Gotowa paczka. Kliknij Opublikuj galerię. Nie musisz ponownie pobierać aktualizacji.';
   }
@@ -148,11 +177,11 @@ $('arts').onclick=async()=>{
   let n=0;
   for(const [path,bytes] of files){
    const m=path.match(/\/ui\/GFRaid\/Factions\/(sky[1-46-9]|sigil(?:[1-9]|1[1-9])|unit_[1-9]\d{0,8}_(?:banner|logo))\.png$/);
-   if(!m)continue;
+   if(!m||!m[1].startsWith('unit_'))continue;
    const png=await new Promise((ok,no)=>{const reader=new FileReader();reader.onload=()=>ok(reader.result.split(',')[1]);reader.onerror=no;reader.readAsDataURL(new Blob([bytes]))});
    await post({png},'&art='+m[1]);$('result').textContent='Opublikowano grafik: '+(++n)
   }
-  render()
+  if(!n)$('result').textContent='Standardowe grafiki są już dostępne. W tej paczce nie ma własnych plików unit_.';render()
  }catch(e){$('result').textContent=e.message}finally{$('arts').disabled=false}
 };
 let timer,active=false,busy=false;
@@ -191,14 +220,14 @@ $('sender').onclick=async()=>{
 };
 function decodeF6(input){
  const fields=input.trim().split('|');
- if(fields.shift()!=='GF11'||fields.pop()!=='END'+fields.length||!fields.length||fields.length>500)throw Error('Skopiuj pełny kod od GF11 do END z liczbą frakcji.');
+ const version=fields.shift();if(!['GF11','GF12'].includes(version)||fields.pop()!=='END'+fields.length||!fields.length||fields.length>500)throw Error('Skopiuj pełny kod od GF12 do END z liczbą frakcji.');
  const seen=new Set(),preview=[],lines=[];
  for(const raw of fields){
   const row=raw.split('~').map(s=>s.replace(/%7C/g,'|').replace(/%7E/g,'~').replace(/%25/g,'%'));
   const [id,name,motto,desc,logo,banner,color,ip,npc]=row;
-  if(row.length!==9||/[\x00-\x1f]/.test(raw)||seen.has(id)||!name.trim()||![id,logo,banner,color,ip,npc].every(n=>/^\d{1,9}$/.test(n)))throw Error('Raport uszkodzony. Ponownie zaznacz cały kod w grze.');
+  if(row.length!==(version==='GF12'?13:9)||/[\x00-\x1f]/.test(raw)||seen.has(id)||!name.trim()||![id,logo,banner,color,ip,npc].every(n=>/^\d{1,9}$/.test(n)))throw Error('Raport uszkodzony. Ponownie zaznacz cały kod w grze.');
   seen.add(id);lines.push(row.join('\t'));
-  preview.push('#'+id+' • '+name+' · '+ip+' IP · NPC: '+npc+'\n'+[motto,desc].filter(Boolean).join('\n'))
+  preview.push('#'+id+' • '+name+' · '+ip+' IP · NPC: '+npc+'\n'+[motto,desc,...(version==='GF12'?['Gracze: '+row[9]+'/10',row[10]==='1'?'Nabór otwarty':'Nabór zamknięty',row[11],row[12]]:[])].filter(Boolean).join('\n'))
  }
  return {snapshot:'GRAYFALL-F6-10\n'+lines.join('\n')+'\nEND\t'+lines.length+'\n',text:preview.join('\n\n'),count:lines.length}
 }
