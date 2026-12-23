@@ -125,9 +125,9 @@ $('mod').onchange=async()=>{
   const map=await unpack(file);
   if(file!==$('mod').files[0])return;
   const root='LakeIvySheriffTablet/Contents/mods/LakeIvySheriffTablet/42/media/';
-  if(map.has(root+'ui/GFRaid/Factions/sky9.png')&&dec.decode(map.get(root+'lua/shared/GFRaid/F6Settings.lua')).includes('RC10')){
+  if(map.has(root+'ui/GFRaid/Factions/sky9.png')&&dec.decode(map.get(root+'lua/shared/GFRaid/F6Settings.lua')).match(/RC1[01]/)){
    files=map;$('arts').disabled=false;
-   $('result').textContent='Gotowa paczka RC10. Kliknij Opublikuj galerię. Nie musisz ponownie pobierać aktualizacji.';
+   $('result').textContent='Gotowa paczka. Kliknij Opublikuj galerię. Nie musisz ponownie pobierać aktualizacji.';
   }
  }catch(e){$('result').textContent=e.message}
 };
@@ -188,4 +188,37 @@ $('sender').onclick=async()=>{
  if(!/^[a-f0-9]{64}$/.test(token))throw Error('Brak klucza');
  const a=document.createElement('a');a.download='Grayfall-Sync-PRIVATE.py';a.href=URL.createObjectURL(new Blob(["# Grayfall F6, Python 3. Uruchom tylko na serwerze. Nie umieszczaj w Workshop.\nfrom pathlib import Path\nimport json,time,sys,urllib.request,urllib.error\nsource=Path(sys.argv[1]) if len(sys.argv)>1 else Path.home()/'Zomboid'/'Lua'/'Grayfall-F6-public.txt'\nendpoint=\"https://grayfall.pl/api/team?factions=1\"\nsecret='REPLACE_TOKEN'\nprevious=None\nclass Direct(urllib.request.HTTPRedirectHandler):\n    def redirect_request(self,*args): return None\nclient=urllib.request.build_opener(Direct())\nprint('Grayfall /',source)\nwhile True:\n    try:\n        data=source.read_text(encoding=\"utf-8-sig\")\n        lines=data.splitlines()\n        if data!=previous and len(lines)>=2 and lines[0]=='GRAYFALL-F6-10' and lines[-1]=='END\\t'+str(len(lines)-2):\n            if len(lines)==2:\n                print(\"Pusta lista. Uzyj panelu WWW do potwierdzenia usuniecia wszystkich frakcji.\")\n                previous=data\n            else:\n                req=urllib.request.Request(endpoint,json.dumps({'snapshot':data}).encode(),{'Authorization':'Bearer '+secret,'Content-Type':'application/json'})\n                with client.open(req,timeout=12) as res:\n                    print('Synchronizacja OK:',json.load(res)['count'],flush=True)\n                previous=data\n    except urllib.error.HTTPError as ex:\n        print(\"HTTP\",ex.code,flush=True)\n        if ex.code==403: break\n    except (OSError,ValueError,KeyError) as ex: print(type(ex).__name__,flush=True)\n    time.sleep(20)\n".replace('REPLACE_TOKEN',token)]));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000)
  }catch(e){$('report').textContent=e.message}
+};
+function decodeF6(input){
+ const fields=input.trim().split('|');
+ if(fields.shift()!=='GF11'||fields.pop()!=='END'+fields.length||!fields.length||fields.length>500)throw Error('Skopiuj pełny kod od GF11 do END z liczbą frakcji.');
+ const seen=new Set(),preview=[],lines=[];
+ for(const raw of fields){
+  const row=raw.split('~').map(s=>s.replace(/%7C/g,'|').replace(/%7E/g,'~').replace(/%25/g,'%'));
+  const [id,name,motto,desc,logo,banner,color,ip,npc]=row;
+  if(row.length!==9||/[\x00-\x1f]/.test(raw)||seen.has(id)||!name.trim()||![id,logo,banner,color,ip,npc].every(n=>/^\d{1,9}$/.test(n)))throw Error('Raport uszkodzony. Ponownie zaznacz cały kod w grze.');
+  seen.add(id);lines.push(row.join('\t'));
+  preview.push('#'+id+' • '+name+' · '+ip+' IP · NPC: '+npc+'\n'+[motto,desc].filter(Boolean).join('\n'))
+ }
+ return {snapshot:'GRAYFALL-F6-10\n'+lines.join('\n')+'\nEND\t'+lines.length+'\n',text:preview.join('\n\n'),count:lines.length}
+}
+let currentReport=null;
+$('code').oninput=()=>{currentReport=null;$('publish').disabled=true;$('publicPreview').textContent='';$('feedback').textContent=''};
+$('preview').onclick=()=>{
+ $('code').oninput();
+ try{
+  currentReport=decodeF6($('code').value);
+  $('publicPreview').textContent=currentReport.text;
+  $('feedback').textContent='Liczba frakcji: '+currentReport.count+'. Publikacja zastąpi cały rejestr. Sprawdź treść poniżej.';
+  $('publish').disabled=false
+ }catch(e){$('feedback').textContent=e.message}
+};
+$('publish').onclick=async()=>{
+ if(!currentReport||active){$('feedback').textContent='Zatrzymaj synchronizację w karcie i sprawdź raport.';return}
+ $('publish').disabled=true;
+ try{
+  const result=await post({snapshot:currentReport.snapshot});
+  $('feedback').textContent='Opublikowano frakcje: '+result.count+'. Rejestr jest dostępny publicznie.';
+  $('q').value='';await loadList()
+ }catch(e){$('feedback').textContent=e.message;$('publish').disabled=false}
 };
