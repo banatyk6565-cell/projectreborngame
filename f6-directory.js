@@ -13,13 +13,13 @@ function patch(path,s){
   sub('local function execute(d,p,cmd,a,admin,u,f)',"local GFfixed={Wicelider='LRWK',Skarbnik='W',Dowodca='K',Rekruter='R',Czlonek=''}\nlocal function GFsetup(f)\n if not f then return end\n if not f.gf10 then\n  for name,code in pairs(GFfixed) do\n   if name~='Czlonek' then\n    local old=f.roles[name]\n    if old~=nil then\n     local tag=name..' (RC9)'\n     local i=1\n     while f.roles[tag]~=nil do i=i+1;tag=name..' '..i end\n     f.roles[tag]=old\n     for user,r in pairs(f.users) do if r==name then f.users[user]=tag end end\n    end\n   end\n  end\n  f.gf10=true\n end\n for name,code in pairs(GFfixed) do f.roles[name]=code end\nend\nlocal function GFrights(f,u)\n if not f then return '' end\n GFsetup(f)\n if f.leader==u then return 'LRWK' end\n local r=f.users[u]\n if not r then return '' end\n if r=='Wicelider' then return 'LRWK' end\n return (f.personal and f.personal[u]) or GFfixed[r] or f.roles[r] or ''\nend\nlocal function GFwrite(d)\n local rows={}\n local function clean(v) return (tostring(v or ''):gsub('%c',' ')) end\n for k,f in pairs(d.factions) do\n  local logo=F.asset(k,'logo',f.logo) and f.logo or 1\n  local bg=F.asset(k,'banner',f.banner) and f.banner or 1\n  local t={k,f.name,f.motto or '',f.publicText or '',logo,bg,f.color or 2,f.ip or 0,F.count(f.npcs)}\n  for i=1,9 do t[i]=clean(t[i]) end\n  table.insert(rows,table.concat(t,'\\t'))\n end\n table.sort(rows)\n local out=getFileWriter('Grayfall-F6-public.txt',true,false)\n if not out then error('Brak pliku') end\n out:write('GRAYFALL-F6-10\\n')\n for _,r in ipairs(rows) do out:write(r..'\\n') end\n out:write('END\\t'..#rows..'\\n')\n out:close()\nend\nlocal function GFexport(d)\n local ok,err=pcall(GFwrite,d)\n if not ok then print('[GF F6] export '..tostring(err)) end\n return ok\nend\nif Events.OnServerStarted then Events.OnServerStarted.Add(function() GFexport(db()) end) end\nlocal function execute(d,p,cmd,a,admin,u,f)");
   if(!s.includes("local perm=rights(f,u)")||!s.includes("t.perm=rights(f,u)"))throw Error("Niezgodne prawa RC9");
   s=s.replaceAll('=rights(f,u)','=GFrights(f,u)');
-  sub("elseif cmd=='leader' and admin then","elseif cmd=='personal' then\n  if not can('L') or x==f.leader or not f.users[x] or f.users[x]=='Wicelider' or y:find('[^RWK]') or #y>3 then return 'Sprawdz uprawnienia, osobe i kody.' end\n  f.personal=f.personal or {};f.personal[x]=y~='' and y or nil;msg='Zmieniono prawa: '..x\n elseif cmd=='kick' and (x==f.leader or (not can('L') and f.users[x]~='Czlonek')) then return 'Brak uprawnien.'\n elseif cmd=='publish' and can('L') then\n  if type(a.x)~='string' or #a.x>320 or a.x:find('%c') then return 'Opis do 320 znakow.' end\n  f.publicText=a.x;msg='Profil zapisany do synchronizacji.'\n elseif (cmd=='role' or cmd=='assign' or cmd=='unrole' or cmd=='publish') and not can('L') then return 'Brak uprawnien.'\n elseif cmd=='role' and can('L') then\n  if x=='' or #x>40 or x=='Lider' or GFfixed[x]~=nil or y:find('[^RWK]') or #y>3 then return 'Wybierz wlasna nazwe i kody RWK.' end\n  if f.roles[x]==nil and F.count(f.roles)>=35 then return 'Limit stanowisk.' end\n  f.roles[x]=y;msg='Zapisano stanowisko '..x\n elseif cmd=='assign' and can('L') then\n  if x==f.leader or not f.users[x] or f.roles[y]==nil then return 'Sprawdz gracza i stanowisko.' end\n  if f.personal then f.personal[x]=nil end;f.users[x]=y;msg='Stanowisko: '..x..' / '..y\n elseif cmd=='unrole' then\n  if GFfixed[x]~=nil or not f.roles[x] then return 'Stale lub nieznane stanowisko.' end\n  for _,role in pairs(f.users) do if role==x then return 'Najpierw zmien role czlonkow.' end end\n  f.roles[x]=nil;msg='Usunieto stanowisko'\n elseif cmd=='leader' and admin then");
+  sub("elseif cmd=='leader' and admin then","elseif cmd=='personal' then\n  if not can('L') or x==f.leader or not f.users[x] or f.users[x]=='Wicelider' or y:find('[^RWK]') or #y>3 then return 'Sprawdz uprawnienia, osobe i kody.' end\n  f.personal=f.personal or {};f.personal[x]=y~='' and y or nil;msg='Zmieniono prawa: '..x\n elseif cmd=='kick' and (x==f.leader or (not can('L') and f.users[x]~='Czlonek')) then return 'Brak uprawnien.'\n elseif cmd=='publish' and can('L') then\n  if type(a.x)~='string' or #a.x>320 or a.x:find('%c') then return 'Opis do 320 znakow.' end\n  f.publicText=a.x;msg='Profil zapisany do synchronizacji.'\n elseif (cmd=='role' or cmd=='assign' or cmd=='unrole' or cmd=='publish') and not can('L') then return 'Brak uprawnien.'\n elseif cmd=='role' and can('L') then\n  if x=='' or F.display(x)=='Czlonek' or #x>40 or x=='Lider' or GFfixed[x]~=nil or y:find('[^RWK]') or #y>3 then return 'Wybierz wlasna nazwe i kody RWK.' end\n  if f.roles[x]==nil and F.count(f.roles)>=35 then return 'Limit stanowisk.' end\n  f.roles[x]=y;msg='Zapisano stanowisko '..x\n elseif cmd=='assign' and can('L') then\n  if x==f.leader or not f.users[x] or f.roles[y]==nil then return 'Sprawdz gracza i stanowisko.' end\n  if f.personal then f.personal[x]=nil end;f.users[x]=y;msg='Stanowisko: '..x..' / '..y\n elseif cmd=='unrole' then\n  if GFfixed[x]~=nil or not f.roles[x] then return 'Stale lub nieznane stanowisko.' end\n  for _,role in pairs(f.users) do if role==x then return 'Najpierw zmien role czlonkow.' end end\n  f.roles[x]=nil;msg='Usunieto stanowisko'\n elseif cmd=='leader' and admin then");
   sub("f.users[u]='Czlonek'","if f.personal then f.personal[u]=nil end;f.users[u]='Czlonek'");
-  sub("add('members',n..'   /   '..r)","add('members',n..'   /   '..r..(f.personal and f.personal[n] and '   /   '..f.personal[n] or ''))");
+  sub("add('members',n..'   /   '..(n==f.leader and 'Lider' or r))","add('members',n..'   /   '..(n==f.leader and 'Lider' or r)..(f.personal and f.personal[n] and '   /   '..f.personal[n] or ''))");
   sub('t.role=u==f.leader','t.publicText=f.publicText or \'\';t.role=u==f.leader');
   sub("d.rev=d.rev+1;msg=s;k=new or k","d.rev=d.rev+1;msg=s;k=new or k\n    if not GFexport(d) and cmd=='publish' then msg='Zapisano opis. Blad eksportu na serwerze.' end");
   sub("for r,b in pairs(f.roles) do", "add('roles','Lider  /  pelny dostep')\n  for r,b in pairs(f.roles) do");
-  sub("r..'   /   '..b:gsub('M','')","r..'   /   '..(b=='LRWK' and 'Pelny dostep' or b=='' and 'Podstawowe' or b:gsub('M',''))");
+  sub("r..'    '..b:gsub('M','')","r..'   /   '..(b=='LRWK' and 'Pelny dostep' or b=='' and 'Podstawowe' or b:gsub('M',''))");
  }
  if(path.endsWith('F6Panel.lua')){
   sub("{'assign','Nadaj role'","{'personal','Prawa gracza','L','Login','RWK zamiast roli, puste = z roli'},{'assign','Nadaj role'");
@@ -117,6 +117,20 @@ async function post(body,extra=''){
  return r.json()
 }
 let files;
+$('mod').onchange=async()=>{
+ const file=$('mod').files[0];
+ files=null;$('arts').disabled=true;$('result').textContent='';
+ if(!file)return;
+ try{
+  const map=await unpack(file);
+  if(file!==$('mod').files[0])return;
+  const root='LakeIvySheriffTablet/Contents/mods/LakeIvySheriffTablet/42/media/';
+  if(map.has(root+'ui/GFRaid/Factions/sky9.png')&&dec.decode(map.get(root+'lua/shared/GFRaid/F6Settings.lua')).includes('RC10')){
+   files=map;$('arts').disabled=false;
+   $('result').textContent='Gotowa paczka RC10. Kliknij Opublikuj galerię. Nie musisz ponownie pobierać aktualizacji.';
+  }
+ }catch(e){$('result').textContent=e.message}
+};
 $('build').onclick=async()=>{
  $('arts').disabled=true;$('build').disabled=true;
  try{
