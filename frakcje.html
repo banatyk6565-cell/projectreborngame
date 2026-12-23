@@ -1,0 +1,36 @@
+<!doctype html><html lang="pl"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Frakcje fabularne • Project Grayfall</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#f6f3eb;background:#0b0e11;font:16px/1.5 system-ui,sans-serif}
+main,nav{max-width:1220px;margin:auto;padding:20px 5%}nav,.line{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+a,summary,small{color:#ebba6f;text-decoration:none}summary,button{cursor:pointer}header{background:linear-gradient(90deg,#090e13f7,#0b0e1166),url(/f6-landscapes.png) center top/cover;background-size:100% 100%,100% 400%;padding:clamp(20px,5vw,74px) 5%;border-left:4px solid #ecb75f}
+h1,h2,p{margin:0 0 12px}h1{font-size:clamp(34px,6vw,74px);letter-spacing:-.05em;line-height:1.04}small,nav strong{font:bold 12px monospace;letter-spacing:2px}
+p,#status{color:#bac3cb}#status{font-size:14px}.line{margin:28px 0}
+input,button,select{font:inherit;border:1px solid #394148;padding:11px 16px;background:#171d22;color:#eee;max-width:100%;border-radius:5px}button:hover,button:focus{border-color:#f7b755}
+#list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:22px}
+article,details{background:#12171c;border:1px solid #283138;border-radius:8px;overflow:hidden}
+article{border-top:3px solid var(--tone);overflow-wrap:anywhere;display:flex;flex-direction:column}
+.cover{background:linear-gradient(130deg,#283136,#15171b);aspect-ratio:4;position:relative}
+.cover img{width:100%;height:100%;object-fit:cover;position:absolute}
+.crest{position:absolute;left:22px;bottom:-32px;background:#0d1217;border:1px solid var(--tone);padding:10px;width:86px;height:86px;border-radius:8px;color:var(--tone);font:bold 38px/64px monospace;text-align:center}
+.crest img{position:static;object-fit:contain;display:block}
+.body{padding:42px 24px 12px}.body small{color:var(--tone)}h2{font-size:29px;letter-spacing:-.03em}
+footer{margin-top:auto;padding:16px 24px;border-top:1px solid #273038;display:flex;gap:24px;flex-wrap:wrap;font-weight:600}
+details{margin-top:32px;padding:20px}details p{margin:16px 0}output{display:block;color:#ffce85;margin-top:12px}button:disabled{opacity:.45}
+</style>
+<nav><strong>PROJECT / GRAYFALL</strong><a href="/">← Strona główna</a></nav>
+<main><header><small>KENTUCKY &nbsp; / &nbsp; REJESTR WPŁYWÓW</small><h1>Frakcje fabularne</h1><p>Poznaj ugrupowania, które walczą o wpływy w dystryktach Grayfall.</p></header>
+<div class="line"><input id="q" placeholder="Szukaj frakcji" aria-label="Szukaj frakcji"><select aria-label="Kolejność" id="sort"><option>Największe wpływy</option><option>Alfabetycznie</option></select><span id="status" role="status">Pobieranie rejestru…</span></div>
+<section id="list"></section>
+<details id="owner" hidden><summary>Administracja frakcjami • F6</summary>
+<h3>1. Aktualizacja tabletu</h3>
+<p>Wybierz oryginalny ZIP RC9. Przeglądarka zbuduje testową paczkę RC10 lokalnie. Sprawdź ją na kopii świata. Zachowaj własne wpisy F.custom oraz grafiki unit_.</p>
+<input type="file" id="mod" accept=".zip"><button id="build">Pobierz RC10</button>
+<p>Po zbudowaniu paczki opublikuj galerię herbów i panoram. Na stronę trafią wyłącznie grafiki z katalogu Factions o obsługiwanych nazwach.</p>
+<button id="arts" disabled>Opublikuj galerię</button>
+<output id="result"></output>
+<h3>2. Synchronizacja w tle</h3><p>Pobierz prywatny skrypt z kluczem publikacji. Przechowuj go wyłącznie na serwerze poza modem i Workshop. Uruchom w Pythonie 3 na koncie serwera gry i pozostaw włączony. Jeśli serwer używa innego katalogu, przekaż ścieżkę do Grayfall-F6-public.txt jako pierwszy argument. Raport jest wysyłany na grayfall.pl co 20 sekund po zmianie. Pusta lista wymaga zatwierdzenia ręcznie.</p><button id="sender">Pobierz prywatny skrypt serwera</button><h3>Alternatywnie • synchronizacja przez kartę</h3>
+<p>Po instalacji moda wskaż plik <b>Zomboid/Lua/Grayfall-F6-public.txt</b> serwera gry. Raport zastępuje cały rejestr. Przed pierwszą publikacją sprawdź nazwy, motta i opisy. Użyj Chrome lub Edge. Automatyczny odczyt wymaga otwartej karty i dostępu do aktualnego pliku.</p>
+<button id="connect">Wybierz plik serwera</button> <button id="stop" disabled>Zatrzymaj</button>
+<output id="report"></output>
+</details></main><script src="/f6-directory.js"></script></html>
