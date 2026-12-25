@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#101214">
+<title>Player Hub | Project Grayfall</title>
+<link rel="icon" href="/favicon.png">
+<link rel="stylesheet" href="/player-hub.css">
+<script src="/player-hub.js" defer></script>
+</head>
+<body>
+<div class="shell">
+  <aside class="sidebar" id="sidebar">
+    <a class="brand" href="/"><span>PROJECT <b>GRAYFALL</b></span><small>PLAYER HUB</small></a>
+    <div class="account"><img id="avatar" alt="" hidden><span class="avatar-fallback" id="avatarFallback">G</span><div><strong id="accountName">Gość</strong><small id="accountSub">Panel osobisty</small></div></div>
+    <nav id="nav" aria-label="Player Hub">
+      <button data-tab="overview" class="selected" aria-current="page"><span class="nav-icon">⌂</span> Pulpit</button>
+      <button data-tab="character"><span class="nav-icon">◉</span> Moja postać</button>
+      <button data-tab="skills"><span class="nav-icon">▥</span> Umiejętności</button>
+      <button data-tab="achievements"><span class="nav-icon">✦</span> Osiągnięcia</button>
+      <button data-tab="archive"><span class="nav-icon">◷</span> Archiwum postaci</button>
+      <button data-tab="ranking"><span class="nav-icon">▤</span> Rankingi</button>
+      <button data-tab="connection"><span class="nav-icon">↔</span> Połączenie konta</button>
+      <button data-tab="admin" id="adminNav" hidden><span class="nav-icon">⚙</span> Administracja Sync</button>
+    </nav>
+    <div class="sidebar-bottom"><a href="/frakcje.html">Rejestr frakcji <span>↗</span></a><a href="/grayfall-hub.html">Partnerzy i ambasadorzy <span>↗</span></a><a href="/" class="home-link">← Strona główna</a><a id="logout" href="/api/auth/logout" hidden>Wyloguj się</a></div>
+  </aside>
+  <main>
+    <header class="topbar"><div><span class="crumb">Grayfall / Player Hub</span><h1 id="pageTitle">Pulpit</h1></div><div class="top-actions"><span class="status" id="syncStatus"><i></i> Sprawdzanie</span><button class="button secondary" id="refresh" type="button">Odśwież</button></div></header>
+    <div id="message" class="notice" role="status" hidden></div>
+    <div id="demoBanner" class="notice demo" hidden>Tryb demonstracyjny — przykładowa postać i statystyki. Te dane nie pochodzą z serwera.</div>
+    <div id="content" class="content" aria-live="polite"><section class="panel empty"><h2>Ładowanie Player Hub…</h2></section></div>
+    <footer>Project Grayfall <span>•</span> Dane postaci z serwera gry <span>•</span> <a href="/">grayfall.pl</a></footer>
+  </main>
+</div>
+<noscript>Włącz JavaScript, aby korzystać z Player Hub.</noscript>
+</body>
+</html>
