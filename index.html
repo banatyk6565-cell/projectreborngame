@@ -817,6 +817,102 @@
             </div>
         </div>
     </div>
+    <!-- Hero Section -->
+    <header class="relative min-h-screen flex flex-col justify-end pt-20 pb-16 sm:pb-24 px-4 overflow-hidden">
+        <!-- Warstwa tła: grafika z powolnym efektem Ken Burns -->
+        <div id="hero-bg" class="hero-bg hero-bg-image absolute inset-0 -z-20" style="background-image: url('ee819ac9-e800-40e3-b6bb-5bfcba65233d.png');"></div>
+        <!-- Warstwa przyciemnienia dla czytelności tekstu -->
+        <div class="absolute inset-0 -z-10" style="background: linear-gradient(to bottom, rgba(8,9,10,0.25), rgba(8,9,10,0.55) 55%, rgba(8,9,10,0.95) 85%, #08090a);"></div>
+        <div class="hero-depth-layer ambient-glow-1"></div>
+        <div class="hero-depth-layer ambient-glow-2"></div>
+
+        <div class="ember" style="width: 4px; height: 4px; left: 10%; bottom: 10%; animation-duration: 5s; animation-delay: 0s;"></div>
+        <div class="ember" style="width: 3px; height: 3px; left: 30%; bottom: 5%; animation-duration: 7s; animation-delay: 1s;"></div>
+        <div class="ember" style="width: 5px; height: 5px; left: 55%; bottom: 15%; animation-duration: 6s; animation-delay: 2.5s;"></div>
+        <div class="ember" style="width: 3px; height: 3px; left: 75%; bottom: 8%; animation-duration: 8s; animation-delay: 0.5s;"></div>
+        <div class="ember" style="width: 4px; height: 4px; left: 90%; bottom: 20%; animation-duration: 5.5s; animation-delay: 1.8s;"></div>
+
+        <div class="relative z-10 max-w-5xl mx-auto text-center hero-depth-layer">
+            <!-- Ukryty nagłówek h1 dla SEO/dostępności - widoczne logo jest już częścią grafiki tła -->
+            <h1 class="sr-only">Polska społeczność i serwer Project Zomboid – Grayfall</h1>
+
+            <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-red-950/80 border border-red-800/60 text-red-400 text-xs font-semibold tracking-wider uppercase mb-6 shadow-inner animate-pulse">
+                <span class="w-2 h-2 rounded-full bg-red-500"></span>
+                Twórcy Project Reborn przedstawiają
+            </div>
+
+            <p class="text-lg sm:text-xl text-gray-300 max-w-2xl mx-auto mb-6 leading-relaxed font-light">
+                Nadchodzi nowy, potężny rozdział w polskiej społeczności Project Zomboid. Przekraczamy granice dotychczasowych możliwości, tworząc bezkompromisowy świat totalnego przetrwania.
+            </p>
+
+            <a href="/mapy.html" class="gf-atlas-link">
+                <svg aria-hidden="true" viewBox="0 0 106 76" preserveAspectRatio="xMinYMid slice" width="106" height="76">
+                    <path fill="#39453a" d="M0 0H106V76H0z"/>
+                    <path fill="#232e26" d="M0 2L38 20 57 11 80 37 61 48 30 39 14 67 0 56ZM56 76L79 48 106 66V76Z"/>
+                    <path fill="none" stroke="#ad995f" stroke-width="1.2" d="M-5 41L18 28 38 32 64 12 73 -4M31 -4L24 32 48 56 41 80M-4 69L48 56 78 59 106 40M9 0L17 23 4 57M36 21L57 43 102 13"/>
+                    <path fill="none" stroke="#7ea8a4" stroke-width="5" d="M-3 6Q14 5 31 16T67 27Q81 26 75 40T99 82"/>
+                    <path fill="none" stroke="#ffdb83" stroke-width="2" stroke-dasharray="4 3" d="M-4 59L20 50 32 58 47 50"/>
+                    <circle cx="47" cy="50" r="4" fill="#ffda75"/>
+                    <path fill="#ffcf60" stroke="#201909" stroke-width="2" d="M47 48Q32 33 32 25a15 15 0 1 1 30 0Q62 33 47 48Z"/>
+                    <circle cx="47" cy="25" r="6" fill="#251e11"/>
+                </svg>
+                <span>Interaktywna mapa Grayfall<small>Podział na dystrykty</small></span>
+                <svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h17m-7-7 7 7-7 7"/></svg>
+            </a>
+
+            <div class="flex flex-wrap items-center justify-center gap-4">
+                <a href="#o-projekcie" class="bg-red-600 hover:bg-red-700 text-white font-semibold px-7 py-3.5 rounded-xl transition shadow-lg glow-effect flex items-center gap-2">
+                    <i class="fa-solid fa-circle-info"></i>
+                    <span>Dowiedz się więcej</span>
+                </a>
+                <a href="#poszukujemy" class="bg-cardbg hover:bg-cardborder border border-cardborder text-white font-semibold px-7 py-3.5 rounded-xl transition flex items-center gap-2">
+                    <i class="fa-solid fa-briefcase text-red-500"></i>
+                    <span>Strefa Rekrutacyjna</span>
+                </a>
+                <a href="#newsy" class="bg-cardbg hover:bg-cardborder border border-cardborder text-white font-semibold px-7 py-3.5 rounded-xl transition flex items-center gap-2">
+                    <i class="fa-solid fa-newspaper text-red-400"></i>
+                    <span>Newsy</span>
+                </a>
+                <a href="#ekipa" class="bg-cardbg hover:bg-cardborder border border-cardborder text-white font-semibold px-7 py-3.5 rounded-xl transition flex items-center gap-2">
+                    <i class="fa-solid fa-shield-halved text-indigo-400"></i>
+                    <span>Ekipa</span>
+                </a>
+                <a href="#spolecznosc" class="bg-cardbg hover:bg-cardborder border border-cardborder text-white font-semibold px-7 py-3.5 rounded-xl transition flex items-center gap-2">
+                    <i class="fa-solid fa-users text-green-400"></i>
+                    <span>Społeczność</span>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Oficjalny Trailer -->
+    <section id="official-trailer" class="relative mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+        <div class="overflow-hidden rounded-lg border border-red-700/40 bg-[#0d1013] shadow-[0_24px_70px_rgba(0,0,0,0.38)]">
+            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-cardborder px-4 py-4 sm:px-6">
+                <div>
+                    <p class="text-[9px] font-bold uppercase tracking-[0.24em] text-red-400">Oficjalna zapowiedź</p>
+                    <h2 class="mt-1 font-cinzel text-xl font-black text-white sm:text-2xl">Trailer Project Grayfall</h2>
+                </div>
+                <a href="https://www.youtube.com/watch?v=W-BSYCdVb4Q" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 text-xs font-semibold text-red-300 transition hover:text-red-100">
+                    <i class="fa-brands fa-youtube text-base" aria-hidden="true"></i>
+                    Zobacz na YouTube
+                </a>
+            </div>
+            <div class="aspect-video w-full bg-black">
+                <iframe
+                    class="h-full w-full"
+                    src="https://www.youtube-nocookie.com/embed/W-BSYCdVb4Q?rel=0&modestbranding=1"
+                    title="Official Trailer — Project Grayfall"
+                    loading="lazy"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                    allowfullscreen
+                ></iframe>
+            </div>
+        </div>
+    </section>
+
+
+    <!-- Status znajduje się po trailerze i przed sekcją O Projekcie -->
     <section id="server-status" class="relative mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
         <div class="relative overflow-hidden rounded-[28px] border border-cardborder bg-[#0d1013]/95 p-5 shadow-[0_30px_80px_rgba(0,0,0,0.45)] sm:p-7">
             <div class="absolute inset-0 bg-[linear-gradient(135deg,rgba(197,48,48,0.10),transparent_38%,rgba(52,211,153,0.04))]"></div>
@@ -914,100 +1010,6 @@
                         </div>
                     </div>
                 </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- Hero Section -->
-    <header class="relative min-h-screen flex flex-col justify-end pt-20 pb-16 sm:pb-24 px-4 overflow-hidden">
-        <!-- Warstwa tła: grafika z powolnym efektem Ken Burns -->
-        <div id="hero-bg" class="hero-bg hero-bg-image absolute inset-0 -z-20" style="background-image: url('ee819ac9-e800-40e3-b6bb-5bfcba65233d.png');"></div>
-        <!-- Warstwa przyciemnienia dla czytelności tekstu -->
-        <div class="absolute inset-0 -z-10" style="background: linear-gradient(to bottom, rgba(8,9,10,0.25), rgba(8,9,10,0.55) 55%, rgba(8,9,10,0.95) 85%, #08090a);"></div>
-        <div class="hero-depth-layer ambient-glow-1"></div>
-        <div class="hero-depth-layer ambient-glow-2"></div>
-
-        <div class="ember" style="width: 4px; height: 4px; left: 10%; bottom: 10%; animation-duration: 5s; animation-delay: 0s;"></div>
-        <div class="ember" style="width: 3px; height: 3px; left: 30%; bottom: 5%; animation-duration: 7s; animation-delay: 1s;"></div>
-        <div class="ember" style="width: 5px; height: 5px; left: 55%; bottom: 15%; animation-duration: 6s; animation-delay: 2.5s;"></div>
-        <div class="ember" style="width: 3px; height: 3px; left: 75%; bottom: 8%; animation-duration: 8s; animation-delay: 0.5s;"></div>
-        <div class="ember" style="width: 4px; height: 4px; left: 90%; bottom: 20%; animation-duration: 5.5s; animation-delay: 1.8s;"></div>
-
-        <div class="relative z-10 max-w-5xl mx-auto text-center hero-depth-layer">
-            <!-- Ukryty nagłówek h1 dla SEO/dostępności - widoczne logo jest już częścią grafiki tła -->
-            <h1 class="sr-only">Polska społeczność i serwer Project Zomboid – Grayfall</h1>
-
-            <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-red-950/80 border border-red-800/60 text-red-400 text-xs font-semibold tracking-wider uppercase mb-6 shadow-inner animate-pulse">
-                <span class="w-2 h-2 rounded-full bg-red-500"></span>
-                Twórcy Project Reborn przedstawiają
-            </div>
-
-            <p class="text-lg sm:text-xl text-gray-300 max-w-2xl mx-auto mb-6 leading-relaxed font-light">
-                Nadchodzi nowy, potężny rozdział w polskiej społeczności Project Zomboid. Przekraczamy granice dotychczasowych możliwości, tworząc bezkompromisowy świat totalnego przetrwania.
-            </p>
-
-            <a href="/mapy.html" class="gf-atlas-link">
-                <svg aria-hidden="true" viewBox="0 0 106 76" preserveAspectRatio="xMinYMid slice" width="106" height="76">
-                    <path fill="#39453a" d="M0 0H106V76H0z"/>
-                    <path fill="#232e26" d="M0 2L38 20 57 11 80 37 61 48 30 39 14 67 0 56ZM56 76L79 48 106 66V76Z"/>
-                    <path fill="none" stroke="#ad995f" stroke-width="1.2" d="M-5 41L18 28 38 32 64 12 73 -4M31 -4L24 32 48 56 41 80M-4 69L48 56 78 59 106 40M9 0L17 23 4 57M36 21L57 43 102 13"/>
-                    <path fill="none" stroke="#7ea8a4" stroke-width="5" d="M-3 6Q14 5 31 16T67 27Q81 26 75 40T99 82"/>
-                    <path fill="none" stroke="#ffdb83" stroke-width="2" stroke-dasharray="4 3" d="M-4 59L20 50 32 58 47 50"/>
-                    <circle cx="47" cy="50" r="4" fill="#ffda75"/>
-                    <path fill="#ffcf60" stroke="#201909" stroke-width="2" d="M47 48Q32 33 32 25a15 15 0 1 1 30 0Q62 33 47 48Z"/>
-                    <circle cx="47" cy="25" r="6" fill="#251e11"/>
-                </svg>
-                <span>Interaktywna mapa Grayfall<small>Podział na dystrykty</small></span>
-                <svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h17m-7-7 7 7-7 7"/></svg>
-            </a>
-
-            <div class="flex flex-wrap items-center justify-center gap-4">
-                <a href="#o-projekcie" class="bg-red-600 hover:bg-red-700 text-white font-semibold px-7 py-3.5 rounded-xl transition shadow-lg glow-effect flex items-center gap-2">
-                    <i class="fa-solid fa-circle-info"></i>
-                    <span>Dowiedz się więcej</span>
-                </a>
-                <a href="#poszukujemy" class="bg-cardbg hover:bg-cardborder border border-cardborder text-white font-semibold px-7 py-3.5 rounded-xl transition flex items-center gap-2">
-                    <i class="fa-solid fa-briefcase text-red-500"></i>
-                    <span>Strefa Rekrutacyjna</span>
-                </a>
-                <a href="#newsy" class="bg-cardbg hover:bg-cardborder border border-cardborder text-white font-semibold px-7 py-3.5 rounded-xl transition flex items-center gap-2">
-                    <i class="fa-solid fa-newspaper text-red-400"></i>
-                    <span>Newsy</span>
-                </a>
-                <a href="#ekipa" class="bg-cardbg hover:bg-cardborder border border-cardborder text-white font-semibold px-7 py-3.5 rounded-xl transition flex items-center gap-2">
-                    <i class="fa-solid fa-shield-halved text-indigo-400"></i>
-                    <span>Ekipa</span>
-                </a>
-                <a href="#spolecznosc" class="bg-cardbg hover:bg-cardborder border border-cardborder text-white font-semibold px-7 py-3.5 rounded-xl transition flex items-center gap-2">
-                    <i class="fa-solid fa-users text-green-400"></i>
-                    <span>Społeczność</span>
-                </a>
-            </div>
-        </div>
-    </header>
-
-    <!-- Oficjalny Trailer -->
-    <section id="official-trailer" class="relative mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
-        <div class="overflow-hidden rounded-lg border border-red-700/40 bg-[#0d1013] shadow-[0_24px_70px_rgba(0,0,0,0.38)]">
-            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-cardborder px-4 py-4 sm:px-6">
-                <div>
-                    <p class="text-[9px] font-bold uppercase tracking-[0.24em] text-red-400">Oficjalna zapowiedź</p>
-                    <h2 class="mt-1 font-cinzel text-xl font-black text-white sm:text-2xl">Trailer Project Grayfall</h2>
-                </div>
-                <a href="https://www.youtube.com/watch?v=W-BSYCdVb4Q" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 text-xs font-semibold text-red-300 transition hover:text-red-100">
-                    <i class="fa-brands fa-youtube text-base" aria-hidden="true"></i>
-                    Zobacz na YouTube
-                </a>
-            </div>
-            <div class="aspect-video w-full bg-black">
-                <iframe
-                    class="h-full w-full"
-                    src="https://www.youtube-nocookie.com/embed/W-BSYCdVb4Q?rel=0&modestbranding=1"
-                    title="Official Trailer — Project Grayfall"
-                    loading="lazy"
-                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                    allowfullscreen
-                ></iframe>
             </div>
         </div>
     </section>
@@ -1935,7 +1937,9 @@
     <script>
         function togglePanel() {
             const panel = document.getElementById('player-panel');
+            if (!panel) return;
             panel.classList.toggle('hidden');
+            document.body.classList.toggle('overflow-hidden', !panel.classList.contains('hidden'));
         }
 
         function toggleMobileMenu() {
@@ -2290,13 +2294,6 @@
         // ID serwera Discord używane do sprawdzania przynależności i ról.
         const DISCORD_GUILD_ID = '617606630615547906';
 
-        const serverStatusSection = document.getElementById('server-status');
-        const officialTrailerSection = document.getElementById('official-trailer');
-        const heroHeader = document.getElementById('hero-bg')?.closest('header');
-        if (heroHeader && officialTrailerSection) {
-            heroHeader.after(officialTrailerSection);
-            officialTrailerSection.after(serverStatusSection);
-        }
 
         async function loadServerStatus() {
             const statusDot = document.getElementById('server-status-dot');
