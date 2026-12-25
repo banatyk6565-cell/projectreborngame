@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Project Zomboid Server Polska | Społeczność Grayfall</title>
-    <meta name="description" content="Dołącz do polskiej społeczności Project Zomboid na serwerze Project Grayfall. Poznaj projekt, sprawdź newsy i zgłoś się na whitelistę.">
+    <meta name="description" content="Dołącz do polskiej społeczności Project Zomboid na serwerze Project Grayfall. Poznaj projekt, sprawdź newsy i dołącz do społeczności na Discordzie.">
     <meta name="author" content="Project Grayfall">
     <meta name="robots" content="index, follow">
     <meta name="theme-color" content="#08090a">
@@ -18,7 +18,7 @@
     <meta property="og:locale" content="pl_PL">
     <meta property="og:site_name" content="Project Grayfall">
     <meta property="og:title" content="Project Grayfall | Polski serwer Project Zomboid">
-    <meta property="og:description" content="Dołącz do polskiej społeczności Project Zomboid, poznaj ekipę i zgłoś się na whitelistę.">
+    <meta property="og:description" content="Dołącz do polskiej społeczności Project Zomboid, poznaj ekipę i dołącz do społeczności na Discordzie.">
     <meta property="og:url" content="https://grayfall.pl/">
     <meta property="og:type" content="website">
     <meta property="og:image" content="https://grayfall.pl/social-preview.png">
@@ -639,7 +639,7 @@
     </style>
 </head>
 <body class="antialiased selection:bg-red-600 selection:text-white">
-    <audio id="grayfall-background-audio" src="codename-grayfall.mp3" preload="auto" autoplay loop></audio>
+    <audio id="grayfall-background-audio" src="codename-grayfall.mp3" preload="none" muted loop></audio>
 
     <!-- Navbar -->
     <nav class="fixed top-0 left-0 right-0 z-50 bg-darkbg/85 backdrop-blur-md border-b border-cardborder transition-all duration-300">
@@ -749,28 +749,7 @@
                 <a id="panel-status-cta" href="#" target="_blank" rel="noopener" class="hidden text-xs font-semibold px-3 py-2 rounded-lg whitespace-nowrap transition"></a>
             </div>
 
-            <div class="bg-red-950/40 border border-red-600/50 rounded-2xl p-6 mb-8 text-center shadow-lg">
-                <div class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-red-600/20 text-red-500 text-2xl mb-3">
-                    <i class="fa-solid fa-triangle-exclamation"></i>
-                </div>
-                <h3 class="font-cinzel text-lg font-bold text-white mb-2">TEN PANEL JEST W TRAKCIE PRAC</h3>
-                <p class="text-sm text-red-200/90 leading-relaxed font-medium">
-                    Zacznie funkcjonowanie dopiero za <strong class="text-white underline">2-3 miesiące</strong>, gdy prace nad projektem będą bardziej zaawansowane!
-                </p>
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div class="bg-darkbg/70 border border-cardborder rounded-2xl p-5 hover:border-red-600/40 transition">
-                    <div class="flex items-center gap-3 mb-3">
-                        <div class="w-10 h-10 rounded-lg bg-red-600/10 text-red-500 flex items-center justify-center">
-                            <i class="fa-solid fa-clipboard-list"></i>
-                        </div>
-                        <h4 class="font-bold text-white text-sm">Zgłoś się na Whitelistę</h4>
-                    </div>
-                    <p class="text-xs text-gray-400 mb-4">Wypełnij krótki formularz, a Twoje zgłoszenie trafi prosto do administracji.</p>
-                    <button onclick="openWhitelistModal()" class="inline-block px-3 py-1.5 rounded-lg bg-red-700 hover:bg-red-600 text-white text-xs font-semibold transition">Wypełnij formularz</button>
-                </div>
-
+            <div class="grid grid-cols-1 gap-4">
                 <div class="bg-darkbg/70 border border-cardborder rounded-2xl p-5 hover:border-indigo-600/40 transition">
                     <div class="flex items-center gap-3 mb-3">
                         <div class="w-10 h-10 rounded-lg bg-indigo-600/10 text-indigo-400 flex items-center justify-center">
@@ -865,16 +844,6 @@
                     <form id="admin-chat-form" class="flex gap-2 border-t border-cardborder pt-3"><input id="admin-chat-input" maxlength="1000" required placeholder="Napisz do zespołu..." class="min-w-0 flex-1 rounded-xl bg-cardbg border border-cardborder px-3 py-2.5 text-xs text-white placeholder-gray-600 outline-none focus:border-emerald-500/60"><button class="w-10 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white transition" aria-label="Wyślij wiadomość"><i class="fa-solid fa-arrow-up"></i></button></form>
                 </aside>
             </div>
-        </div>
-    </div>
-
-    <!-- Modal: Formularz zgłoszeniowy na Whitelistę -->
-    <div id="whitelist-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
-        <div class="relative bg-cardbg border border-cardborder rounded-3xl max-w-lg w-full p-8 shadow-2xl">
-            <button onclick="closeWhitelistModal()" class="absolute top-6 right-6 text-gray-400 hover:text-white text-xl">
-                <i class="fa-solid fa-xmark"></i>
-            </button>
-            <div id="whitelist-modal-body"></div>
         </div>
     </div>
 
@@ -2358,73 +2327,63 @@
             const icon = document.getElementById('background-audio-icon');
             if (!audio || !button || !icon) return;
 
-            audio.autoplay = true;
+            audio.autoplay = false;
             audio.loop = true;
-            let manuallyPaused = false;
-
-            async function playBackgroundAudio() {
-                audio.volume = 1;
-                audio.muted = false;
-                await audio.play();
-            }
-
-            function removeAutoplayRetry() {
-                window.removeEventListener('pointerdown', retryAutoplayAfterInteraction, true);
-                window.removeEventListener('keydown', retryAutoplayAfterInteraction, true);
-            }
-
-            async function retryAutoplayAfterInteraction(event) {
-                if (manuallyPaused || !audio.paused) return;
-                if (event.target instanceof Element && event.target.closest('#background-audio-toggle')) return;
-
-                try {
-                    await playBackgroundAudio();
-                    removeAutoplayRetry();
-                } catch {
-                    updateAudioControl(false, 'Kliknij ikonę głośnika, aby włączyć muzykę');
-                }
-            }
-
-            window.addEventListener('pointerdown', retryAutoplayAfterInteraction, true);
-            window.addEventListener('keydown', retryAutoplayAfterInteraction, true);
+            let requested = false;
 
             function updateAudioControl(isPlaying, message) {
                 button.setAttribute('aria-pressed', String(isPlaying));
                 button.setAttribute('aria-label', isPlaying ? 'Wycisz muzykę w tle' : 'Włącz muzykę w tle');
                 button.title = isPlaying ? 'Wycisz muzykę w tle' : 'Włącz muzykę w tle';
-                icon.className = `fa-solid ${isPlaying ? 'fa-volume-high text-amber-300' : 'fa-volume-xmark'}`;
+                icon.className = 'fa-solid ' + (isPlaying ? 'fa-volume-high text-amber-300' : 'fa-volume-xmark');
                 if (message) button.dataset.audioStatus = message;
             }
 
-            audio.addEventListener('play', () => updateAudioControl(true, 'Muzyka w tle odtwarzana'));
-            audio.addEventListener('pause', () => updateAudioControl(false, 'Muzyka w tle wyciszona'));
+            function muteBackgroundAudio() {
+                requested = false;
+                audio.muted = true;
+                audio.pause();
+                updateAudioControl(false, 'Muzyka w tle wyciszona');
+            }
 
+            muteBackgroundAudio();
+
+            audio.addEventListener('play', () => {
+                if (!requested) {
+                    muteBackgroundAudio();
+                    return;
+                }
+                updateAudioControl(true, 'Muzyka w tle odtwarzana');
+            });
+            audio.addEventListener('pause', () => {
+                if (audio.paused) updateAudioControl(false, 'Muzyka w tle wyciszona');
+            });
+            audio.addEventListener('error', () => {
+                muteBackgroundAudio();
+                updateAudioControl(false, 'Nie udało się odtworzyć muzyki');
+            });
+            window.addEventListener('pagehide', muteBackgroundAudio);
             window.addEventListener('pageshow', (event) => {
-                if (!event.persisted) return;
-                manuallyPaused = false;
-                playBackgroundAudio().then(removeAutoplayRetry).catch(() => {
-                    updateAudioControl(false, 'Kliknij ikonę głośnika, aby włączyć muzykę');
-                });
+                if (event.persisted) muteBackgroundAudio();
             });
 
             button.addEventListener('click', async () => {
-                if (!audio.paused) {
-                    manuallyPaused = true;
-                    audio.pause();
+                if (requested) {
+                    muteBackgroundAudio();
                     return;
                 }
 
-                manuallyPaused = false;
+                requested = true;
+                audio.volume = 1;
+                audio.muted = false;
                 try {
-                    await playBackgroundAudio();
-                    removeAutoplayRetry();
+                    await audio.play();
                 } catch {
-                    updateAudioControl(false, 'Nie udało się odtworzyć muzyki');
+                    if (requested && audio.paused) {
+                        muteBackgroundAudio();
+                        updateAudioControl(false, 'Nie udało się odtworzyć muzyki');
+                    }
                 }
-            });
-
-            playBackgroundAudio().catch(() => {
-                updateAudioControl(false, 'Kliknij ikonę głośnika, aby włączyć muzykę');
             });
         }
 
@@ -2659,10 +2618,10 @@
             const adminTrigger = document.getElementById('admin-panel-trigger');
             if (adminAccess && adminAccess.canUseChat) adminTrigger.classList.remove('hidden');
 
-            renderGuildStatus(user);
+            renderGuildStatus();
         }
 
-        function renderGuildStatus(user) {
+        function renderGuildStatus() {
             const box = document.getElementById('panel-guild-status');
             const iconWrap = document.getElementById('panel-status-icon-wrap');
             const icon = document.getElementById('panel-status-icon');
@@ -2670,33 +2629,12 @@
             const desc = document.getElementById('panel-status-desc');
             const cta = document.getElementById('panel-status-cta');
 
-            box.classList.remove('hidden');
-            // reset klas kolorystycznych przed ustawieniem nowego stanu
-            box.className = 'mb-6 rounded-2xl p-5 border flex items-center gap-4';
+            box.className = 'mb-6 rounded-2xl p-5 border flex items-center gap-4 bg-gray-900/40 border-cardborder';
+            iconWrap.className = 'w-11 h-11 rounded-xl flex items-center justify-center text-xl shrink-0 bg-gray-700/40 text-gray-400';
+            icon.className = 'fa-solid fa-circle-minus';
+            title.textContent = 'Status: Wyłączony';
+            desc.textContent = 'Whitelistę obsługujemy na oficjalnym serwerze Discord.';
             cta.classList.add('hidden');
-
-            if (!user.inGuild) {
-                box.classList.add('bg-red-950/30', 'border-red-700/50');
-                iconWrap.className = 'w-11 h-11 rounded-xl flex items-center justify-center text-xl shrink-0 bg-red-600/15 text-red-400';
-                icon.className = 'fa-solid fa-door-open';
-                title.textContent = 'Nie jesteś jeszcze na naszym serwerze';
-                desc.textContent = 'Dołącz do Discorda, żeby odblokować status i whitelistę.';
-                cta.textContent = 'Dołącz do Discorda';
-                cta.href = DISCORD_INVITE_URL;
-                cta.className = 'text-xs font-semibold px-3 py-2 rounded-lg whitespace-nowrap transition bg-[#5865F2] hover:bg-[#4752C4] text-white';
-            } else if (!user.isWhitelisted) {
-                box.classList.add('bg-amber-950/20', 'border-amber-600/40');
-                iconWrap.className = 'w-11 h-11 rounded-xl flex items-center justify-center text-xl shrink-0 bg-amber-600/15 text-amber-400';
-                icon.className = 'fa-solid fa-hourglass-half';
-                title.textContent = 'Status: Oczekujący';
-                desc.textContent = 'Jesteś na serwerze Discord, ale nie masz jeszcze roli wybielonego. Formularz zgłoszeniowy pojawi się poniżej, gdy będzie gotowy.';
-            } else {
-                box.classList.add('bg-emerald-950/20', 'border-emerald-600/40');
-                iconWrap.className = 'w-11 h-11 rounded-xl flex items-center justify-center text-xl shrink-0 bg-emerald-600/15 text-emerald-400';
-                icon.className = 'fa-solid fa-circle-check';
-                title.textContent = 'Status: Wybielony ✅';
-                desc.textContent = 'Masz dostęp do serwera. Do zobaczenia w grze!';
-            }
         }
 
         async function checkSession() {
@@ -2996,145 +2934,6 @@
             });
         }
 
-        // ================== FORMULARZ WHITELISTY ==================
-
-        function openWhitelistModal() {
-            document.getElementById('whitelist-modal').classList.remove('hidden');
-            renderWhitelistModal();
-        }
-
-        function closeWhitelistModal() {
-            document.getElementById('whitelist-modal').classList.add('hidden');
-        }
-
-        function escapeHtml(str) {
-            const div = document.createElement('div');
-            div.textContent = str;
-            return div.innerHTML;
-        }
-
-        function renderWhitelistModal(forceView) {
-            const body = document.getElementById('whitelist-modal-body');
-            let view = forceView;
-            if (!view) {
-                if (!currentUser) view = 'loggedout';
-                else if (!currentUser.inGuild) view = 'notinguild';
-                else if (currentUser.isWhitelisted) view = 'already';
-                else view = 'form';
-            }
-
-            if (view === 'loggedout') {
-                body.innerHTML = `
-                    <div class="text-center py-4">
-                        <div class="inline-flex items-center justify-center w-14 h-14 rounded-full bg-[#5865F2]/15 text-[#5865F2] text-2xl mb-4">
-                            <i class="fa-brands fa-discord"></i>
-                        </div>
-                        <h3 class="font-cinzel text-xl font-bold text-white mb-2">Zaloguj się, żeby wysłać zgłoszenie</h3>
-                        <p class="text-sm text-gray-400 mb-6">Formularz jest połączony z Twoim kontem Discord, żeby administracja wiedziała kto go wysłał.</p>
-                        <button onclick="closeWhitelistModal(); handleAuthClick();" class="bg-[#5865F2] hover:bg-[#4752C4] text-white px-6 py-2.5 rounded-xl text-sm font-semibold transition">
-                            <i class="fa-brands fa-discord mr-2"></i>Zaloguj przez Discord
-                        </button>
-                    </div>`;
-            } else if (view === 'notinguild') {
-                body.innerHTML = `
-                    <div class="text-center py-4">
-                        <div class="inline-flex items-center justify-center w-14 h-14 rounded-full bg-red-600/15 text-red-400 text-2xl mb-4">
-                            <i class="fa-solid fa-door-open"></i>
-                        </div>
-                        <h3 class="font-cinzel text-xl font-bold text-white mb-2">Dołącz najpierw do naszego Discorda</h3>
-                        <p class="text-sm text-gray-400 mb-6">Zgłoszenia przyjmujemy tylko od osób, które są już na naszym serwerze Discord.</p>
-                        <a href="${DISCORD_INVITE_URL}" target="_blank" rel="noopener" class="inline-block bg-[#5865F2] hover:bg-[#4752C4] text-white px-6 py-2.5 rounded-xl text-sm font-semibold transition">Dołącz do Discorda</a>
-                    </div>`;
-            } else if (view === 'already') {
-                body.innerHTML = `
-                    <div class="text-center py-4">
-                        <div class="inline-flex items-center justify-center w-14 h-14 rounded-full bg-emerald-600/15 text-emerald-400 text-2xl mb-4">
-                            <i class="fa-solid fa-circle-check"></i>
-                        </div>
-                        <h3 class="font-cinzel text-xl font-bold text-white mb-2">Jesteś już wybielony!</h3>
-                        <p class="text-sm text-gray-400">Nie musisz wypełniać formularza jeszcze raz. Do zobaczenia w grze!</p>
-                    </div>`;
-            } else if (view === 'success') {
-                body.innerHTML = `
-                    <div class="text-center py-4">
-                        <div class="inline-flex items-center justify-center w-14 h-14 rounded-full bg-emerald-600/15 text-emerald-400 text-2xl mb-4">
-                            <i class="fa-solid fa-paper-plane"></i>
-                        </div>
-                        <h3 class="font-cinzel text-xl font-bold text-white mb-2">Zgłoszenie wysłane!</h3>
-                        <p class="text-sm text-gray-400">Administracja odezwie się do Ciebie na Discordzie. Dzięki za cierpliwość!</p>
-                    </div>`;
-            } else {
-                // view === 'form'
-                body.innerHTML = `
-                    <h3 class="font-cinzel text-xl font-bold text-white mb-1">Zgłoszenie na Whitelistę</h3>
-                    <p class="text-sm text-gray-400 mb-6">Wysyłasz jako <span class="text-white font-semibold">${escapeHtml(currentUser.globalName)}</span></p>
-                    <form id="whitelist-form" class="space-y-4" onsubmit="submitWhitelistForm(event)">
-                        <div>
-                            <label class="block text-xs font-semibold text-gray-300 mb-1.5">Nick w grze (Steam / Project Zomboid) *</label>
-                            <input type="text" name="gameNick" required maxlength="150" class="w-full bg-darkbg border border-cardborder rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-red-600/60">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-semibold text-gray-300 mb-1.5">Wiek *</label>
-                            <input type="text" name="age" required maxlength="10" class="w-full bg-darkbg border border-cardborder rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-red-600/60">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-semibold text-gray-300 mb-1.5">Doświadczenie z Project Zomboid</label>
-                            <textarea name="experience" maxlength="800" rows="2" class="w-full bg-darkbg border border-cardborder rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-red-600/60 resize-none"></textarea>
-                        </div>
-                        <div>
-                            <label class="block text-xs font-semibold text-gray-300 mb-1.5">Dlaczego chcesz do nas dołączyć? *</label>
-                            <textarea name="reason" required minlength="15" maxlength="800" rows="3" class="w-full bg-darkbg border border-cardborder rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-red-600/60 resize-none"></textarea>
-                        </div>
-                        <div>
-                            <label class="block text-xs font-semibold text-gray-300 mb-1.5">Skąd o nas wiesz?</label>
-                            <input type="text" name="source" maxlength="150" class="w-full bg-darkbg border border-cardborder rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-red-600/60">
-                        </div>
-                        <p id="whitelist-form-error" class="hidden text-xs text-red-400 font-medium"></p>
-                        <button type="submit" id="whitelist-submit-btn" class="w-full bg-red-700 hover:bg-red-600 text-white px-6 py-3 rounded-xl text-sm font-bold transition">Wyślij zgłoszenie</button>
-                    </form>`;
-            }
-        }
-
-        async function submitWhitelistForm(event) {
-            event.preventDefault();
-            const form = event.target;
-            const btn = document.getElementById('whitelist-submit-btn');
-            const errorEl = document.getElementById('whitelist-form-error');
-            errorEl.classList.add('hidden');
-            btn.disabled = true;
-            btn.textContent = 'Wysyłanie...';
-
-            const data = {
-                gameNick: form.gameNick.value,
-                age: form.age.value,
-                experience: form.experience.value,
-                reason: form.reason.value,
-                source: form.source.value,
-            };
-
-            try {
-                const res = await fetch('/api/whitelist/submit', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(data),
-                });
-                const result = await res.json();
-
-                if (result.ok) {
-                    renderWhitelistModal('success');
-                } else {
-                    errorEl.textContent = result.error || 'Coś poszło nie tak. Spróbuj ponownie.';
-                    errorEl.classList.remove('hidden');
-                    btn.disabled = false;
-                    btn.textContent = 'Wyślij zgłoszenie';
-                }
-            } catch (err) {
-                errorEl.textContent = 'Błąd połączenia. Sprawdź internet i spróbuj ponownie.';
-                errorEl.classList.remove('hidden');
-                btn.disabled = false;
-                btn.textContent = 'Wyślij zgłoszenie';
-            }
-        }
     </script>
 </body>
 </html>
