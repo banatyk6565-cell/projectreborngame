@@ -515,6 +515,79 @@
             background-color: rgba(127, 29, 29, 0.18);
         }
 
+        .server-status-shell {
+            border-radius: 10px;
+            background: linear-gradient(145deg, #0b1011 0%, #080b0c 58%, #0a0d0e 100%);
+        }
+        .server-status-grid {
+            opacity: 0.42;
+            background-image:
+                linear-gradient(rgba(148,163,184,0.035) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(148,163,184,0.035) 1px, transparent 1px);
+            background-size: 28px 28px;
+            mask-image: linear-gradient(to bottom, rgba(0,0,0,0.9), transparent 85%);
+        }
+        .server-status-scan {
+            z-index: 4;
+            background: linear-gradient(90deg, transparent 10%, rgba(248,113,113,0.7) 50%, transparent 90%);
+            filter: drop-shadow(0 0 8px rgba(248,113,113,0.55));
+            animation: serverStatusScan 5.5s ease-in-out infinite;
+        }
+        .server-status-header {
+            background: linear-gradient(90deg, rgba(197,48,48,0.08), transparent 46%, rgba(52,211,153,0.025));
+        }
+        .server-status-online-badge,
+        .server-status-icon-button {
+            border: 1px solid #343b3f;
+            background: #0d1213;
+        }
+        .server-status-icon-button {
+            color: #aab3b2;
+            transition: border-color 0.2s ease, color 0.2s ease, background-color 0.2s ease;
+        }
+        .server-status-icon-button:hover {
+            border-color: rgba(248,113,113,0.55);
+            color: #fff;
+            background: #15191a;
+        }
+        .server-status-state {
+            position: relative;
+            isolation: isolate;
+        }
+        .server-status-state::after {
+            content: '';
+            position: absolute;
+            z-index: -1;
+            right: 14%;
+            bottom: 18%;
+            width: 120px;
+            height: 120px;
+            border: 1px solid rgba(52,211,153,0.08);
+            border-radius: 50%;
+            box-shadow: 0 0 38px rgba(52,211,153,0.035), inset 0 0 28px rgba(52,211,153,0.025);
+        }
+        .server-status-address {
+            background-image: linear-gradient(90deg, rgba(197,48,48,0.045), transparent 38%);
+        }
+        .server-status-orb {
+            box-shadow: 0 0 13px currentColor;
+            animation: serverStatusPulse 2s ease-in-out infinite;
+        }
+        .server-status-player-list::-webkit-scrollbar {
+            width: 5px;
+        }
+        .server-status-player-list::-webkit-scrollbar-thumb {
+            background: #343b3f;
+        }
+        @keyframes serverStatusScan {
+            0%, 100% { transform: translateY(0); opacity: 0.2; }
+            50% { transform: translateY(360px); opacity: 0.75; }
+        }
+        @keyframes serverStatusPulse {
+            0%, 100% { opacity: 0.65; transform: scale(0.88); }
+            50% { opacity: 1; transform: scale(1.08); }
+        }
+
         @media (prefers-reduced-motion: reduce) {
             *, *::before, *::after {
                 animation-duration: 0.01ms !important;
@@ -848,101 +921,120 @@
         </div>
     </div>
     <section id="server-status" class="relative mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-        <div class="relative overflow-hidden rounded-[28px] border border-cardborder bg-[#0d1013]/95 p-5 shadow-[0_30px_80px_rgba(0,0,0,0.45)] sm:p-7">
-            <div class="absolute inset-0 bg-[linear-gradient(135deg,rgba(197,48,48,0.10),transparent_38%,rgba(52,211,153,0.04))]"></div>
+        <div class="server-status-shell relative isolate overflow-hidden border border-[#343b3f] bg-[#090d0f] shadow-[0_28px_90px_rgba(0,0,0,0.52)]">
+            <div class="server-status-grid absolute inset-0 pointer-events-none" aria-hidden="true"></div>
+            <div class="server-status-scan absolute inset-x-0 top-0 h-px pointer-events-none" aria-hidden="true"></div>
+
             <div class="relative z-10">
-                <div class="mb-5 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+                <header class="server-status-header flex flex-col gap-5 border-b border-[#343b3f] px-5 py-5 md:flex-row md:items-end md:justify-between sm:px-7">
                     <div>
-                        <p class="text-[10px] font-semibold uppercase tracking-[0.28em] text-red-400">Serwer / live telemetry</p>
-                        <h3 id="server-status-name" class="mt-2 font-cinzel text-2xl font-black text-white sm:text-3xl">Status serwera Project Zomboid</h3>
+                        <p class="font-mono text-[9px] font-bold uppercase tracking-[0.34em] text-red-400">Serwer / telemetria na żywo</p>
+                        <div class="mt-2 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                            <h3 id="server-status-name" class="font-cinzel text-2xl font-black text-white sm:text-3xl">GRAYFALL</h3>
+                            <span class="font-mono text-[10px] uppercase tracking-[0.18em] text-gray-500">Project Zomboid / Polska</span>
+                        </div>
                     </div>
+
                     <div class="flex flex-wrap items-center gap-2">
-                        <button id="server-status-refresh" type="button" class="inline-flex h-9 items-center gap-2 rounded-lg border border-cardborder bg-darkbg/80 px-3 text-[10px] font-bold uppercase tracking-wider text-gray-300 transition hover:border-red-500/50 hover:text-white" aria-label="Odśwież status serwera">
-                            <i class="fa-solid fa-rotate-right" aria-hidden="true"></i> Odśwież
+                        <button id="server-status-refresh" type="button" class="server-status-icon-button inline-flex h-10 items-center gap-2 px-3" aria-label="Odśwież status serwera">
+                            <i class="fa-solid fa-rotate-right" aria-hidden="true"></i>
+                            <span class="hidden text-[9px] font-bold uppercase tracking-[0.16em] sm:inline">Odśwież</span>
                         </button>
-                        <div class="flex h-9 items-center gap-2 self-start rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 text-[10px] font-bold uppercase tracking-[0.2em] text-emerald-300">
-                            <span id="server-status-dot" class="h-2.5 w-2.5 rounded-full bg-amber-400 shadow-[0_0_12px_rgba(252,211,77,0.7)]"></span>
-                            <span id="server-status-label">Sprawdzanie statusu</span>
+                        <div class="server-status-online-badge flex h-10 items-center gap-3 px-4">
+                            <span id="server-status-dot" class="server-status-orb h-2.5 w-2.5 rounded-full bg-amber-400"></span>
+                            <span id="server-status-label" class="font-mono text-[9px] font-black uppercase tracking-[0.18em] text-amber-200">Sprawdzanie</span>
                         </div>
                     </div>
-                </div>
+                </header>
 
-                <div class="mb-4 grid gap-3 md:grid-cols-[minmax(0,1.45fr)_minmax(220px,0.55fr)]">
-                    <div class="flex min-w-0 items-center justify-between gap-3 rounded-2xl border border-cardborder bg-darkbg/80 p-4">
-                        <div class="min-w-0">
-                            <p class="text-[10px] uppercase tracking-[0.22em] text-gray-500">Adres serwera</p>
-                            <p id="server-status-address" class="mt-2 truncate font-mono text-sm font-bold text-white sm:text-base">Ładowanie...</p>
+                <div class="grid xl:grid-cols-[minmax(0,1.42fr)_minmax(330px,0.58fr)]">
+                    <main class="border-b border-[#343b3f] p-5 sm:p-7 xl:border-b-0 xl:border-r">
+                        <div class="server-status-hero grid min-h-[235px] gap-6 lg:grid-cols-[minmax(210px,0.72fr)_minmax(0,1.28fr)]">
+                            <div class="server-status-state flex min-h-[235px] flex-col justify-between border border-[#343b3f] bg-[#0b1011] p-5">
+                                <div class="flex items-center justify-between">
+                                    <p class="font-mono text-[9px] font-bold uppercase tracking-[0.24em] text-gray-500">Stan sieci</p>
+                                    <i class="fa-solid fa-signal text-xs text-emerald-400/70" aria-hidden="true"></i>
+                                </div>
+                                <div>
+                                    <p id="server-status-online" class="font-cinzel text-4xl font-black text-white sm:text-5xl">Sprawdzanie</p>
+                                    <p id="server-status-subtitle" class="mt-2 text-xs text-gray-500">Steam Query / Project Zomboid</p>
+                                </div>
+                                <div class="grid grid-cols-2 gap-px overflow-hidden border border-[#343b3f] bg-[#343b3f]">
+                                    <div class="bg-[#0d1213] px-3 py-2.5">
+                                        <p class="font-mono text-[8px] uppercase tracking-[0.18em] text-gray-600">Gracze</p>
+                                        <p id="server-status-players" class="mt-1 font-mono text-lg font-black text-white">-- / --</p>
+                                    </div>
+                                    <div class="bg-[#0d1213] px-3 py-2.5">
+                                        <p class="font-mono text-[8px] uppercase tracking-[0.18em] text-gray-600">Ping</p>
+                                        <p id="server-status-ping" class="mt-1 font-mono text-lg font-black text-white">--</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="grid content-between gap-4">
+                                <div class="server-status-address relative overflow-hidden border border-[#343b3f] bg-[#0b1011] p-5">
+                                    <div class="absolute right-0 top-0 h-full w-24 bg-[linear-gradient(135deg,transparent,rgba(197,48,48,0.08))]" aria-hidden="true"></div>
+                                    <div class="relative flex items-end justify-between gap-4">
+                                        <div class="min-w-0">
+                                            <p class="font-mono text-[9px] font-bold uppercase tracking-[0.24em] text-gray-500">Adres serwera</p>
+                                            <p id="server-status-address" class="mt-3 truncate font-mono text-xl font-black text-white sm:text-2xl">Ładowanie...</p>
+                                        </div>
+                                        <button id="server-status-copy" type="button" class="server-status-icon-button flex h-11 w-11 shrink-0 items-center justify-center" aria-label="Skopiuj adres serwera" title="Skopiuj adres">
+                                            <i class="fa-solid fa-copy" aria-hidden="true"></i>
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <div class="grid gap-px overflow-hidden border border-[#343b3f] bg-[#343b3f] sm:grid-cols-3">
+                                    <div class="bg-[#0d1213] p-4">
+                                        <p class="font-mono text-[8px] uppercase tracking-[0.18em] text-gray-600">Mapa / świat</p>
+                                        <p id="server-status-map" class="mt-2 truncate font-mono text-xs font-bold text-white">Ładowanie...</p>
+                                    </div>
+                                    <div class="bg-[#0d1213] p-4">
+                                        <p class="font-mono text-[8px] uppercase tracking-[0.18em] text-gray-600">Silnik gry</p>
+                                        <p id="server-status-version" class="mt-2 truncate font-mono text-xs font-bold text-white">--</p>
+                                    </div>
+                                    <div class="bg-[#0d1213] p-4">
+                                        <p class="font-mono text-[8px] uppercase tracking-[0.18em] text-gray-600">Uptime</p>
+                                        <p id="server-status-uptime" class="mt-2 truncate font-mono text-xs font-bold text-white">Brak danych</p>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
-                        <button id="server-status-copy" type="button" class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-cardborder text-gray-300 transition hover:border-red-500/50 hover:text-white" aria-label="Skopiuj adres serwera" title="Skopiuj adres">
-                            <i class="fa-solid fa-copy" aria-hidden="true"></i>
-                        </button>
-                    </div>
-                    <div class="rounded-2xl border border-cardborder bg-darkbg/80 p-4">
-                        <p class="text-[10px] uppercase tracking-[0.22em] text-gray-500">Ostatnia aktualizacja</p>
-                        <p id="server-status-updated" class="mt-2 text-sm font-bold text-white">Ładowanie...</p>
-                        <p id="server-status-source" class="mt-1 text-[10px] uppercase tracking-wider text-gray-500">Źródło: --</p>
-                    </div>
-                </div>
 
-                <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
-                    <div class="rounded-2xl border border-cardborder bg-darkbg/80 p-4">
-                        <p class="text-[10px] uppercase tracking-[0.22em] text-gray-500">Stan</p>
-                        <p id="server-status-online" class="mt-3 text-xl font-bold text-white">Sprawdzanie</p>
-                        <p class="mt-1 text-xs text-gray-400">Połączenie do serwera</p>
-                    </div>
-                    <div class="rounded-2xl border border-cardborder bg-darkbg/80 p-4">
-                        <p class="text-[10px] uppercase tracking-[0.22em] text-gray-500">Gracze</p>
-                        <p id="server-status-players" class="mt-3 text-xl font-bold text-white">-- / --</p>
-                        <p class="mt-1 text-xs text-gray-400">Online / limit</p>
-                    </div>
-                    <div class="rounded-2xl border border-cardborder bg-darkbg/80 p-4">
-                        <p class="text-[10px] uppercase tracking-[0.22em] text-gray-500">Ping</p>
-                        <p id="server-status-ping" class="mt-3 text-xl font-bold text-white">--</p>
-                        <p class="mt-1 text-xs text-gray-400">Opóźnienie Steam Query</p>
-                    </div>
-                    <div class="rounded-2xl border border-cardborder bg-darkbg/80 p-4">
-                        <p class="text-[10px] uppercase tracking-[0.22em] text-gray-500">Mapa / świat</p>
-                        <p id="server-status-map" class="mt-3 truncate text-sm font-bold text-white">Ładowanie...</p>
-                        <p class="mt-1 text-xs text-gray-400">World / server map</p>
-                    </div>
-                    <div class="rounded-2xl border border-cardborder bg-darkbg/80 p-4">
-                        <p class="text-[10px] uppercase tracking-[0.22em] text-gray-500">Wersja gry</p>
-                        <p id="server-status-version" class="mt-3 truncate text-sm font-bold text-white">--</p>
-                        <p class="mt-1 text-xs text-gray-400">Wykryta z query</p>
-                    </div>
-                    <div class="rounded-2xl border border-cardborder bg-darkbg/80 p-4">
-                        <p class="text-[10px] uppercase tracking-[0.22em] text-gray-500">Uptime</p>
-                        <p id="server-status-uptime" class="mt-3 text-sm font-bold text-white">Brak danych</p>
-                        <p class="mt-1 text-xs text-gray-400">Czas pracy serwera</p>
-                    </div>
-                </div>
-
-                <div class="mt-4 flex flex-wrap gap-3 text-xs">
-                    <span class="rounded-full border border-cardborder bg-darkbg/80 px-3 py-2 text-gray-400">Konserwacja: <strong id="server-status-maintenance" class="font-semibold text-gray-300">Brak danych</strong></span>
-                    <span class="rounded-full border border-cardborder bg-darkbg/80 px-3 py-2 text-gray-400">Restart: <strong id="server-status-restart" class="font-semibold text-gray-300">Brak danych</strong></span>
-                    <span class="rounded-full border border-cardborder bg-darkbg/80 px-3 py-2 text-gray-400">RCON: <strong id="server-status-rcon" class="font-semibold text-gray-300">Opcjonalne</strong></span>
-                </div>
-
-                <div class="mt-6 grid gap-4 xl:grid-cols-[1.6fr_1fr]">
-                    <div class="rounded-2xl border border-cardborder bg-darkbg/80 p-4 sm:p-5">
-                        <div class="mb-3 flex items-center justify-between">
-                            <h4 class="text-sm font-bold uppercase tracking-[0.18em] text-gray-300">Lista graczy na żywo</h4>
-                            <span id="server-status-player-count-badge" class="rounded-full border border-cardborder bg-black/20 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-gray-400">0 online</span>
+                        <div class="mt-4 grid grid-cols-2 gap-px overflow-hidden border border-[#343b3f] bg-[#343b3f] lg:grid-cols-4">
+                            <div class="bg-[#0d1213] px-4 py-3"><p class="font-mono text-[8px] uppercase tracking-[0.18em] text-gray-600">Konserwacja</p><p id="server-status-maintenance" class="mt-1 font-mono text-xs font-bold text-gray-300">Brak danych</p></div>
+                            <div class="bg-[#0d1213] px-4 py-3"><p class="font-mono text-[8px] uppercase tracking-[0.18em] text-gray-600">Restart</p><p id="server-status-restart" class="mt-1 font-mono text-xs font-bold text-gray-300">Brak danych</p></div>
+                            <div class="bg-[#0d1213] px-4 py-3"><p class="font-mono text-[8px] uppercase tracking-[0.18em] text-gray-600">RCON</p><p id="server-status-rcon" class="mt-1 font-mono text-xs font-bold text-gray-300">Nie skonfigurowane</p></div>
+                            <div class="bg-[#0d1213] px-4 py-3"><p class="font-mono text-[8px] uppercase tracking-[0.18em] text-gray-600">Aktualizacja</p><p id="server-status-updated" class="mt-1 truncate font-mono text-xs font-bold text-gray-300">Ładowanie...</p></div>
                         </div>
-                        <div id="server-status-players-list" class="space-y-2 text-sm text-gray-300">
-                            <div class="rounded-xl border border-cardborder bg-black/10 p-3 text-gray-500">Ładowanie listy graczy...</div>
-                        </div>
-                    </div>
+                    </main>
 
-                    <div class="rounded-2xl border border-cardborder bg-darkbg/80 p-4 sm:p-5">
-                        <h4 class="text-sm font-bold uppercase tracking-[0.18em] text-gray-300">Statystyki serwera</h4>
-                        <div class="mt-4 space-y-3 text-sm">
-                            <div class="flex items-center justify-between rounded-xl border border-cardborder bg-black/10 p-3"><span class="text-gray-400">Zabici zombi</span><span id="server-stat-zombies" class="font-semibold text-white">Brak danych</span></div>
-                            <div class="flex items-center justify-between rounded-xl border border-cardborder bg-black/10 p-3"><span class="text-gray-400">Śmierci</span><span id="server-stat-deaths" class="font-semibold text-white">Brak danych</span></div>
-                            <div class="flex items-center justify-between rounded-xl border border-cardborder bg-black/10 p-3"><span class="text-gray-400">Najdłużej grający</span><span id="server-stat-longest" class="font-semibold text-white">--</span></div>
-                            <div class="flex items-center justify-between rounded-xl border border-cardborder bg-black/10 p-3"><span class="text-gray-400">Top aktywności</span><span id="server-stat-activity" class="font-semibold text-white">--</span></div>
+                    <aside class="bg-[#0a0e0f] p-5 sm:p-7">
+                        <div class="mb-4 flex items-center justify-between">
+                            <div>
+                                <p class="font-mono text-[9px] font-bold uppercase tracking-[0.24em] text-gray-500">Lista aktywna</p>
+                                <h4 class="mt-1 font-cinzel text-lg font-bold text-white">Gracze na żywo</h4>
+                            </div>
+                            <span id="server-status-player-count-badge" class="border border-[#343b3f] bg-[#0d1213] px-3 py-1.5 font-mono text-[9px] font-bold uppercase tracking-[0.16em] text-gray-400">0 online</span>
                         </div>
-                    </div>
+
+                        <div id="server-status-players-list" class="server-status-player-list max-h-[310px] space-y-2 overflow-y-auto pr-1 text-sm text-gray-300">
+                            <div class="border border-[#343b3f] bg-[#0d1213] p-4 text-xs text-gray-500">Ładowanie listy graczy...</div>
+                        </div>
+
+                        <div class="mt-5 border-t border-[#343b3f] pt-5">
+                            <p class="mb-3 font-mono text-[9px] font-bold uppercase tracking-[0.24em] text-gray-500">Telemetria serwera</p>
+                            <div class="grid grid-cols-2 gap-px overflow-hidden border border-[#343b3f] bg-[#343b3f]">
+                                <div class="bg-[#0d1213] p-3"><p class="font-mono text-[8px] uppercase text-gray-600">Zombi</p><p id="server-stat-zombies" class="mt-1 font-mono text-sm font-bold text-white">Brak danych</p></div>
+                                <div class="bg-[#0d1213] p-3"><p class="font-mono text-[8px] uppercase text-gray-600">Śmierci</p><p id="server-stat-deaths" class="mt-1 font-mono text-sm font-bold text-white">Brak danych</p></div>
+                                <div class="bg-[#0d1213] p-3"><p class="font-mono text-[8px] uppercase text-gray-600">Najdłużej</p><p id="server-stat-longest" class="mt-1 font-mono text-sm font-bold text-white">--</p></div>
+                                <div class="bg-[#0d1213] p-3"><p class="font-mono text-[8px] uppercase text-gray-600">Aktywność</p><p id="server-stat-activity" class="mt-1 truncate font-mono text-sm font-bold text-white">--</p></div>
+                            </div>
+                        </div>
+
+                        <p id="server-status-source" class="mt-4 border-t border-[#343b3f] pt-3 font-mono text-[8px] uppercase tracking-[0.16em] text-gray-600">Źródło: --</p>
+                    </aside>
                 </div>
             </div>
         </div>
@@ -2385,6 +2477,10 @@
             try {
                 const response = await fetch('/api/server-status', { cache: 'no-store' });
                 if (!response.ok) throw new Error(`Status serwera: HTTP ${response.status}`);
+                const contentType = response.headers.get('content-type') || '';
+                if (!contentType.includes('application/json')) {
+                    throw new Error('Endpoint statusu nie zwrócił danych JSON.');
+                }
                 const data = await response.json();
                 const isOnline = data.online === true;
                 const isUnknown = data.online === null || data.online === undefined;
@@ -2404,7 +2500,7 @@
                 serverSource.textContent = `Źródło: ${data.source === 'udp-query' ? 'Steam Query · UDP 27000' : data.source || 'Serwer'}${data.rconPort ? ' · RCON 27001' : ''}`;
                 serverRcon.textContent = data.source?.includes('rcon') ? 'Połączony' : data.rconPort ? 'Nie skonfigurowany' : 'Brak danych';
                 serverStatusOnline.textContent = isOnline ? 'Online' : isUnknown ? 'Brak danych' : 'Offline';
-                serverStatusOnline.className = `mt-3 text-xl font-bold ${isOnline ? 'text-emerald-300' : isUnknown ? 'text-amber-300' : 'text-red-300'}`;
+                serverStatusOnline.className = `font-cinzel text-4xl font-black sm:text-5xl ${isOnline ? 'text-emerald-300' : isUnknown ? 'text-amber-300' : 'text-red-300'}`;
                 serverStatusPlayers.textContent = Number.isInteger(data.playersOnline) && Number.isInteger(data.maxPlayers)
                     ? `${data.playersOnline} / ${data.maxPlayers}`
                     : '-- / --';
@@ -2473,6 +2569,7 @@
                 if (serverSource) serverSource.textContent = 'Źródło: Steam Query · UDP 27000';
                 if (serverRcon) serverRcon.textContent = 'Nie skonfigurowane';
                 serverStatusOnline.textContent = 'Brak danych';
+                serverStatusOnline.className = 'font-cinzel text-4xl font-black text-amber-300 sm:text-5xl';
                 serverStatusPlayers.textContent = '-- / --';
                 serverStatusMap.textContent = 'Brak danych';
                 serverStatusVersion.textContent = 'Brak danych';
