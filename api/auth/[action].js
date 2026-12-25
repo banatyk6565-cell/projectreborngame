@@ -1,8 +1,38 @@
-const { sign } = require('../../lib/session');
-const { serializeCookie } = require('../../lib/cookies');
+const crypto = require('node:crypto');
+const { sign, verify } = require('../../lib/session');
+const { serializeCookie, parseCookies } = require('../../lib/cookies');
+
+const stateCookie = 'grayfall_oauth_state';
+const stateOptions = { httpOnly: true, secure: true, sameSite: 'Lax', path: '/api/auth' };
+const clearState = () => serializeCookie(stateCookie, '', {...stateOptions, maxAge: 0});
+
+function handleLogin(req, res) {
+  const secret = process.env.SESSION_SECRET;
+  const client = process.env.DISCORD_CLIENT_ID;
+  let redirect;
+  try { redirect = new URL(process.env.DISCORD_REDIRECT_URI); } catch {}
+  if (!secret || !client || !redirect || redirect.protocol !== 'https:' || redirect.pathname !== '/api/auth/callback') return res.status(503).send('Logowanie chwilowo niedostępne.');
+  const next = req.query?.next === 'player' ? 'player' : 'home';
+  if (req.headers.host !== redirect.host) {
+    res.writeHead(302, { Location: redirect.origin + '/api/auth/login?next=' + next });
+    return res.end();
+  }
+  const state = crypto.randomBytes(32).toString('hex');
+  res.setHeader('Set-Cookie', serializeCookie(stateCookie, sign({state,next,exp:Date.now()+600000},secret), {...stateOptions,maxAge:600}));
+  const params = new URLSearchParams({client_id:client,redirect_uri:redirect.href,response_type:'code',scope:'identify guilds.members.read',state});
+  res.writeHead(302, { Location: 'https://discord.com/oauth2/authorize?' + params });
+  return res.end();
+}
 
 async function handleCallback(req, res) {
-  const { code, error } = req.query;
+  const { code, error, state } = req.query;
+  let pending = null;
+  try { if (process.env.SESSION_SECRET) pending = verify(parseCookies(req.headers.cookie)[stateCookie], process.env.SESSION_SECRET); } catch {}
+  res.setHeader('Set-Cookie', clearState());
+  if (!pending || typeof state !== 'string' || state !== pending.state) {
+    res.writeHead(302, { Location: '/?login=error' });
+    return res.end();
+  }
 
   if (error) {
     res.writeHead(302, { Location: '/?login=error' });
@@ -89,20 +119,21 @@ async function handleCallback(req, res) {
       inGuild,
       isWhitelisted,
       roles: memberRoles,
+      oauthStateVerified: true,
       exp: Date.now() + 1000 * 60 * 60 * 24 * 7,
     };
 
     res.setHeader(
       'Set-Cookie',
-      serializeCookie('grayfall_session', sign(sessionPayload, process.env.SESSION_SECRET), {
+      [clearState(), serializeCookie('grayfall_session', sign(sessionPayload, process.env.SESSION_SECRET), {
         maxAge: 60 * 60 * 24 * 7,
         httpOnly: true,
         secure: true,
         sameSite: 'Lax',
-      })
+      })]
     );
 
-    res.writeHead(302, { Location: '/' });
+    res.writeHead(302, { Location: pending.next === 'player' ? '/player.html' : '/' });
     return res.end();
   } catch (error) {
     console.error('Błąd podczas logowania przez Discord:', error);
@@ -127,6 +158,7 @@ function handleLogout(req, res) {
 
 module.exports = async function handler(req, res) {
   const action = req.query?.action;
+  if (action === 'login') return handleLogin(req, res);
   if (action === 'callback') return handleCallback(req, res);
   if (action === 'logout') return handleLogout(req, res);
   return res.status(404).json({ error: 'Nieznana akcja autoryzacji.' });
