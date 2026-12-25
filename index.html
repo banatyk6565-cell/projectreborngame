@@ -848,21 +848,43 @@
         </div>
     </div>
     <section id="server-status" class="relative mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-        <div class="relative overflow-hidden rounded-[28px] border border-cardborder bg-[#0d1013]/90 p-5 shadow-[0_30px_80px_rgba(0,0,0,0.45)] sm:p-7">
-            <div class="absolute inset-0 bg-gradient-to-r from-red-700/10 via-transparent to-amber-500/10"></div>
+        <div class="relative overflow-hidden rounded-[28px] border border-cardborder bg-[#0d1013]/95 p-5 shadow-[0_30px_80px_rgba(0,0,0,0.45)] sm:p-7">
+            <div class="absolute inset-0 bg-[linear-gradient(135deg,rgba(197,48,48,0.10),transparent_38%,rgba(52,211,153,0.04))]"></div>
             <div class="relative z-10">
-                <div class="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+                <div class="mb-5 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
                     <div>
-                        <p class="text-[10px] font-semibold uppercase tracking-[0.28em] text-red-400">Serwer / live feed</p>
-                        <h3 class="mt-2 font-cinzel text-2xl font-black text-white sm:text-3xl">Status serwera Project Zomboid</h3>
+                        <p class="text-[10px] font-semibold uppercase tracking-[0.28em] text-red-400">Serwer / live telemetry</p>
+                        <h3 id="server-status-name" class="mt-2 font-cinzel text-2xl font-black text-white sm:text-3xl">Status serwera Project Zomboid</h3>
                     </div>
-                    <div class="flex items-center gap-2 self-start rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.2em] text-emerald-300 sm:self-auto">
-                        <span id="server-status-dot" class="h-2.5 w-2.5 rounded-full bg-amber-400 shadow-[0_0_12px_rgba(252,211,77,0.7)]"></span>
-                        <span id="server-status-label">Sprawdzanie statusu</span>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button id="server-status-refresh" type="button" class="inline-flex h-9 items-center gap-2 rounded-lg border border-cardborder bg-darkbg/80 px-3 text-[10px] font-bold uppercase tracking-wider text-gray-300 transition hover:border-red-500/50 hover:text-white" aria-label="Odśwież status serwera">
+                            <i class="fa-solid fa-rotate-right" aria-hidden="true"></i> Odśwież
+                        </button>
+                        <div class="flex h-9 items-center gap-2 self-start rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 text-[10px] font-bold uppercase tracking-[0.2em] text-emerald-300">
+                            <span id="server-status-dot" class="h-2.5 w-2.5 rounded-full bg-amber-400 shadow-[0_0_12px_rgba(252,211,77,0.7)]"></span>
+                            <span id="server-status-label">Sprawdzanie statusu</span>
+                        </div>
                     </div>
                 </div>
 
-                <div class="grid gap-4 md:grid-cols-3">
+                <div class="mb-4 grid gap-3 md:grid-cols-[minmax(0,1.45fr)_minmax(220px,0.55fr)]">
+                    <div class="flex min-w-0 items-center justify-between gap-3 rounded-2xl border border-cardborder bg-darkbg/80 p-4">
+                        <div class="min-w-0">
+                            <p class="text-[10px] uppercase tracking-[0.22em] text-gray-500">Adres serwera</p>
+                            <p id="server-status-address" class="mt-2 truncate font-mono text-sm font-bold text-white sm:text-base">Ładowanie...</p>
+                        </div>
+                        <button id="server-status-copy" type="button" class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-cardborder text-gray-300 transition hover:border-red-500/50 hover:text-white" aria-label="Skopiuj adres serwera" title="Skopiuj adres">
+                            <i class="fa-solid fa-copy" aria-hidden="true"></i>
+                        </button>
+                    </div>
+                    <div class="rounded-2xl border border-cardborder bg-darkbg/80 p-4">
+                        <p class="text-[10px] uppercase tracking-[0.22em] text-gray-500">Ostatnia aktualizacja</p>
+                        <p id="server-status-updated" class="mt-2 text-sm font-bold text-white">Ładowanie...</p>
+                        <p id="server-status-source" class="mt-1 text-[10px] uppercase tracking-wider text-gray-500">Źródło: --</p>
+                    </div>
+                </div>
+
+                <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
                     <div class="rounded-2xl border border-cardborder bg-darkbg/80 p-4">
                         <p class="text-[10px] uppercase tracking-[0.22em] text-gray-500">Stan</p>
                         <p id="server-status-online" class="mt-3 text-xl font-bold text-white">Sprawdzanie</p>
@@ -874,29 +896,31 @@
                         <p class="mt-1 text-xs text-gray-400">Online / limit</p>
                     </div>
                     <div class="rounded-2xl border border-cardborder bg-darkbg/80 p-4">
+                        <p class="text-[10px] uppercase tracking-[0.22em] text-gray-500">Ping</p>
+                        <p id="server-status-ping" class="mt-3 text-xl font-bold text-white">--</p>
+                        <p class="mt-1 text-xs text-gray-400">Opóźnienie Steam Query</p>
+                    </div>
+                    <div class="rounded-2xl border border-cardborder bg-darkbg/80 p-4">
                         <p class="text-[10px] uppercase tracking-[0.22em] text-gray-500">Mapa / świat</p>
-                        <p id="server-status-map" class="mt-3 text-sm font-bold text-white">Ładowanie...</p>
+                        <p id="server-status-map" class="mt-3 truncate text-sm font-bold text-white">Ładowanie...</p>
                         <p class="mt-1 text-xs text-gray-400">World / server map</p>
                     </div>
                     <div class="rounded-2xl border border-cardborder bg-darkbg/80 p-4">
                         <p class="text-[10px] uppercase tracking-[0.22em] text-gray-500">Wersja gry</p>
-                        <p id="server-status-version" class="mt-3 text-xl font-bold text-white">--</p>
-                        <p class="mt-1 text-xs text-gray-400">Wykryta z query serwera</p>
-                    </div>
-                    <div class="rounded-2xl border border-cardborder bg-darkbg/80 p-4">
-                        <p class="text-[10px] uppercase tracking-[0.22em] text-gray-500">Ping</p>
-                        <p id="server-status-ping" class="mt-3 text-xl font-bold text-white">--</p>
-                        <p class="mt-1 text-xs text-gray-400">Opóźnienie odpowiedzi</p>
+                        <p id="server-status-version" class="mt-3 truncate text-sm font-bold text-white">--</p>
+                        <p class="mt-1 text-xs text-gray-400">Wykryta z query</p>
                     </div>
                     <div class="rounded-2xl border border-cardborder bg-darkbg/80 p-4">
                         <p class="text-[10px] uppercase tracking-[0.22em] text-gray-500">Uptime</p>
-                        <p id="server-status-uptime" class="mt-3 text-xl font-bold text-white">Brak danych</p>
-                        <p class="mt-1 text-xs text-gray-400">Wymaga telemetrii serwera</p>
+                        <p id="server-status-uptime" class="mt-3 text-sm font-bold text-white">Brak danych</p>
+                        <p class="mt-1 text-xs text-gray-400">Czas pracy serwera</p>
                     </div>
                 </div>
+
                 <div class="mt-4 flex flex-wrap gap-3 text-xs">
                     <span class="rounded-full border border-cardborder bg-darkbg/80 px-3 py-2 text-gray-400">Konserwacja: <strong id="server-status-maintenance" class="font-semibold text-gray-300">Brak danych</strong></span>
                     <span class="rounded-full border border-cardborder bg-darkbg/80 px-3 py-2 text-gray-400">Restart: <strong id="server-status-restart" class="font-semibold text-gray-300">Brak danych</strong></span>
+                    <span class="rounded-full border border-cardborder bg-darkbg/80 px-3 py-2 text-gray-400">RCON: <strong id="server-status-rcon" class="font-semibold text-gray-300">Opcjonalne</strong></span>
                 </div>
 
                 <div class="mt-6 grid gap-4 xl:grid-cols-[1.6fr_1fr]">
@@ -913,22 +937,10 @@
                     <div class="rounded-2xl border border-cardborder bg-darkbg/80 p-4 sm:p-5">
                         <h4 class="text-sm font-bold uppercase tracking-[0.18em] text-gray-300">Statystyki serwera</h4>
                         <div class="mt-4 space-y-3 text-sm">
-                            <div class="flex items-center justify-between rounded-xl border border-cardborder bg-black/10 p-3">
-                                <span class="text-gray-400">Zabici zombi</span>
-                                <span id="server-stat-zombies" class="font-semibold text-white">Brak danych</span>
-                            </div>
-                            <div class="flex items-center justify-between rounded-xl border border-cardborder bg-black/10 p-3">
-                                <span class="text-gray-400">Śmierci</span>
-                                <span id="server-stat-deaths" class="font-semibold text-white">Brak danych</span>
-                            </div>
-                            <div class="flex items-center justify-between rounded-xl border border-cardborder bg-black/10 p-3">
-                                <span class="text-gray-400">Najdłużej grający</span>
-                                <span id="server-stat-longest" class="font-semibold text-white">--</span>
-                            </div>
-                            <div class="flex items-center justify-between rounded-xl border border-cardborder bg-black/10 p-3">
-                                <span class="text-gray-400">Top aktywności</span>
-                                <span id="server-stat-activity" class="font-semibold text-white">--</span>
-                            </div>
+                            <div class="flex items-center justify-between rounded-xl border border-cardborder bg-black/10 p-3"><span class="text-gray-400">Zabici zombi</span><span id="server-stat-zombies" class="font-semibold text-white">Brak danych</span></div>
+                            <div class="flex items-center justify-between rounded-xl border border-cardborder bg-black/10 p-3"><span class="text-gray-400">Śmierci</span><span id="server-stat-deaths" class="font-semibold text-white">Brak danych</span></div>
+                            <div class="flex items-center justify-between rounded-xl border border-cardborder bg-black/10 p-3"><span class="text-gray-400">Najdłużej grający</span><span id="server-stat-longest" class="font-semibold text-white">--</span></div>
+                            <div class="flex items-center justify-between rounded-xl border border-cardborder bg-black/10 p-3"><span class="text-gray-400">Top aktywności</span><span id="server-stat-activity" class="font-semibold text-white">--</span></div>
                         </div>
                     </div>
                 </div>
@@ -2364,6 +2376,11 @@
             const deathsStat = document.getElementById('server-stat-deaths');
             const longestStat = document.getElementById('server-stat-longest');
             const activityStat = document.getElementById('server-stat-activity');
+            const serverName = document.getElementById('server-status-name');
+            const serverAddress = document.getElementById('server-status-address');
+            const serverUpdated = document.getElementById('server-status-updated');
+            const serverSource = document.getElementById('server-status-source');
+            const serverRcon = document.getElementById('server-status-rcon');
 
             try {
                 const response = await fetch('/api/server-status', { cache: 'no-store' });
@@ -2379,6 +2396,13 @@
 
                 statusDot.className = `h-2.5 w-2.5 rounded-full ${statusColor}`;
                 statusLabel.textContent = isOnline ? 'Serwer online' : isUnknown ? 'Brak połączenia z query' : 'Serwer offline';
+                serverName.textContent = data.serverName || 'Status serwera Project Zomboid';
+                serverAddress.textContent = data.address || '5.39.69.222:27000';
+                serverUpdated.textContent = data.lastUpdated
+                    ? new Date(data.lastUpdated).toLocaleString('pl-PL', { dateStyle: 'short', timeStyle: 'medium' })
+                    : 'Brak danych';
+                serverSource.textContent = `Źródło: ${data.source === 'udp-query' ? 'Steam Query · UDP 27000' : data.source || 'Serwer'}${data.rconPort ? ' · RCON 27001' : ''}`;
+                serverRcon.textContent = data.source?.includes('rcon') ? 'Połączony' : data.rconPort ? 'Nie skonfigurowany' : 'Brak danych';
                 serverStatusOnline.textContent = isOnline ? 'Online' : isUnknown ? 'Brak danych' : 'Offline';
                 serverStatusOnline.className = `mt-3 text-xl font-bold ${isOnline ? 'text-emerald-300' : isUnknown ? 'text-amber-300' : 'text-red-300'}`;
                 serverStatusPlayers.textContent = Number.isInteger(data.playersOnline) && Number.isInteger(data.maxPlayers)
@@ -2438,6 +2462,16 @@
             } catch (error) {
                 statusDot.className = 'h-2.5 w-2.5 rounded-full bg-amber-400 shadow-[0_0_12px_rgba(252,211,77,0.75)]';
                 statusLabel.textContent = 'Brak połączenia z query';
+                const serverName = document.getElementById('server-status-name');
+                const serverAddress = document.getElementById('server-status-address');
+                const serverUpdated = document.getElementById('server-status-updated');
+                const serverSource = document.getElementById('server-status-source');
+                const serverRcon = document.getElementById('server-status-rcon');
+                if (serverName) serverName.textContent = 'Status serwera Project Zomboid';
+                if (serverAddress) serverAddress.textContent = '5.39.69.222:27000';
+                if (serverUpdated) serverUpdated.textContent = 'Brak danych';
+                if (serverSource) serverSource.textContent = 'Źródło: Steam Query · UDP 27000';
+                if (serverRcon) serverRcon.textContent = 'Nie skonfigurowane';
                 serverStatusOnline.textContent = 'Brak danych';
                 serverStatusPlayers.textContent = '-- / --';
                 serverStatusMap.textContent = 'Brak danych';
@@ -2454,6 +2488,32 @@
                 playersList.append(emptyState);
             }
         }
+
+        const serverStatusRefresh = document.getElementById('server-status-refresh');
+        const serverStatusCopy = document.getElementById('server-status-copy');
+
+        serverStatusRefresh?.addEventListener('click', () => {
+            serverStatusRefresh.disabled = true;
+            serverStatusRefresh.innerHTML = '<i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i> Odświeżanie';
+            loadServerStatus().finally(() => {
+                serverStatusRefresh.disabled = false;
+                serverStatusRefresh.innerHTML = '<i class="fa-solid fa-rotate-right" aria-hidden="true"></i> Odśwież';
+            });
+        });
+
+        serverStatusCopy?.addEventListener('click', async () => {
+            const address = document.getElementById('server-status-address')?.textContent?.trim();
+            if (!address || address === 'Ładowanie...') return;
+            try {
+                await navigator.clipboard.writeText(address);
+                serverStatusCopy.innerHTML = '<i class="fa-solid fa-check text-emerald-300" aria-hidden="true"></i>';
+                window.setTimeout(() => {
+                    serverStatusCopy.innerHTML = '<i class="fa-solid fa-copy" aria-hidden="true"></i>';
+                }, 1800);
+            } catch {
+                window.prompt('Adres serwera:', address);
+            }
+        });
 
         loadServerStatus();
         window.setInterval(loadServerStatus, 30000);

@@ -1,25 +1,10 @@
-const net = require('net');
+﻿const net = require('net');
+const dgram = require('dgram');
 
-function buildPacket(id, type, body) {
-  const payload = Buffer.from(`${body}\0\0`, 'utf8');
-  const packet = Buffer.alloc(4 + 4 + 4 + payload.length);
-  packet.writeInt32LE(packet.length - 4, 0);
-  packet.writeInt32LE(id, 4);
-  packet.writeInt32LE(type, 8);
-  payload.copy(packet, 12);
-  return packet;
-}
-
-function decodeRconResponse(raw) {
-  if (!raw || raw.length < 12) return '';
-  const size = raw.readInt32LE(0);
-  const requestId = raw.readInt32LE(4);
-  const type = raw.readInt32LE(8);
-  if (size <= 0 || type === 0) return '';
-  const body = raw.subarray(12, raw.length - 2);
-  const text = body.toString('utf8').replace(/\u0000+$/g, '');
-  return text || '';
-}
+const HOST = process.env.PROJECT_ZOMBOID_SERVER_HOST || process.env.PROJECT_ZOMBOID_HOST || '5.39.69.222';
+const GAME_PORT = Number(process.env.PROJECT_ZOMBOID_GAME_PORT || 27000);
+const RCON_PORT = Number(process.env.PROJECT_ZOMBOID_RCON_PORT || 27001);
+const RCON_PASSWORD = process.env.PROJECT_ZOMBOID_RCON_PASSWORD;
 
 function makeFallbackStatus() {
   return {
@@ -30,123 +15,277 @@ function makeFallbackStatus() {
     playersOnline: 0,
     maxPlayers: 0,
     uptime: 'Brak danych',
-    maintenance: false,
-    restartScheduled: false,
+    ping: null,
+    maintenance: null,
+    restartScheduled: null,
+    address: `${HOST}:${GAME_PORT}`,
+    host: HOST,
+    gamePort: GAME_PORT,
+    rconPort: RCON_PORT,
     players: [],
     stats: {
-      zombiesKilled: 0,
-      deaths: 0,
-      longestSessionHours: 0,
+      zombiesKilled: 'Brak danych',
+      deaths: 'Brak danych',
+      longestSessionHours: null,
       topActivity: 'Brak danych',
-      monthly: 'W kolejce',
     },
     lastUpdated: new Date().toISOString(),
     source: 'fallback',
   };
 }
 
-function parseStatusResponse(text) {
-  if (!text) return null;
-  const status = { online: true, players: [] };
-  const lines = text.split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
+function parseA2SInfo(buffer) {
+  if (!buffer || buffer.length < 20 || buffer[4] !== 0x49) return null;
 
-  const playersLine = lines.find((line) => /players?/i.test(line) || /player/i.test(line));
-  if (playersLine) {
-    const match = playersLine.match(/(\d+)\s*\/\s*(\d+)/i);
-    if (match) {
-      status.playersOnline = Number(match[1]);
-      status.maxPlayers = Number(match[2]);
-    }
-  }
+  let offset = 5;
+  const protocol = buffer[offset++];
 
-  const mapLine = lines.find((line) => /map/i.test(line) || /world/i.test(line));
-  if (mapLine) {
-    const match = mapLine.match(/(?::|\s)([A-Za-z0-9_\- ]{2,})$/i);
-    status.map = match ? match[1].trim() : mapLine;
-  }
+  const readString = () => {
+    const end = buffer.indexOf(0, offset);
+    if (end < 0) return '';
+    const value = buffer.subarray(offset, end).toString('utf8');
+    offset = end + 1;
+    return value;
+  };
 
-  const validPlayers = lines.filter((line) => /\d+\s+\S+/.test(line));
-  status.players = validPlayers.slice(0, 20).map((line, index) => ({
-    id: `slot-${index}`,
-    name: line.replace(/^\d+\s+/, '').split(/\s{2,}/)[0] || 'Gracz',
-    time: 'Brak danych',
-    status: 'online',
-  }));
+  const serverName = readString();
+  const map = readString();
+  const folder = readString();
+  const game = readString();
 
-  status.serverName = 'Grayfall';
-  status.version = 'Project Zomboid';
-  status.uptime = 'Weryfikacja';
-  status.maintenance = false;
-  status.restartScheduled = false;
-  status.lastUpdated = new Date().toISOString();
-  status.source = 'rcon';
-  return status;
+  if (buffer.length < offset + 7) return null;
+  const appId = buffer.readUInt16LE(offset);
+  offset += 2;
+  const playersOnline = buffer[offset++];
+  const maxPlayers = buffer[offset++];
+  const bots = buffer[offset++];
+
+  return {
+    protocol,
+    serverName: serverName || 'Grayfall',
+    map: map || 'Brak danych',
+    folder: folder || 'zomboid',
+    game: game || 'Project Zomboid',
+    appId,
+    playersOnline,
+    maxPlayers,
+    bots,
+  };
 }
 
-function tryRconStatus(host, port, password) {
+function queryA2SInfo(host, port, timeoutMs = 4000) {
   return new Promise((resolve) => {
-    if (!host || !password) {
-      resolve(null);
-      return;
-    }
+    const socket = dgram.createSocket('udp4');
+    const started = Date.now();
+    let finished = false;
 
-    const commands = ['status', 'serverinfo', 'showplayers'];
-    const results = [];
+    const finish = (value) => {
+      if (finished) return;
+      finished = true;
+      clearTimeout(timer);
+      socket.close();
+      resolve(value);
+    };
 
-    let index = 0;
+    const timer = setTimeout(() => finish(null), timeoutMs);
 
-    const attemptNext = () => {
-      if (index >= commands.length) {
-        resolve(results.find(Boolean) || null);
+    socket.on('error', () => finish(null));
+    socket.on('message', (buffer) => {
+      if (buffer.length >= 9 && buffer.readUInt32BE(0) === 0xffffffff && buffer[4] === 0x41) {
+        const challenge = buffer.subarray(5, 9);
+        const packet = Buffer.concat([
+          Buffer.from([0xff, 0xff, 0xff, 0xff, 0x54]),
+          Buffer.from('Source Engine Query\0'),
+          challenge,
+        ]);
+        socket.send(packet, port, host);
         return;
       }
 
-      const command = commands[index];
-      index += 1;
-      const socket = new net.Socket();
-      let settled = false;
-      let chunks = [];
+      const parsed = parseA2SInfo(buffer);
+      if (parsed) {
+        finish({
+          ...parsed,
+          ping: Math.max(1, Date.now() - started),
+        });
+      }
+    });
 
-      const fail = () => {
-        if (settled) return;
-        settled = true;
-        attemptNext();
-      };
+    const initialPacket = Buffer.concat([
+      Buffer.from([0xff, 0xff, 0xff, 0xff, 0x54]),
+      Buffer.from('Source Engine Query\0'),
+    ]);
+    socket.send(initialPacket, port, host);
+  });
+}
 
-      socket.setTimeout(2000);
-      socket.once('connect', () => {
-        const authPacket = buildPacket(0, 3, password);
-        socket.write(authPacket);
-        setTimeout(() => {
-          const cmdPacket = buildPacket(1, 2, command);
-          socket.write(cmdPacket);
-        }, 120);
-      });
+function buildRconPacket(id, type, body) {
+  const payload = Buffer.from(`${body}\0\0`, 'utf8');
+  const packet = Buffer.alloc(4 + 4 + 4 + payload.length);
+  packet.writeInt32LE(packet.length - 4, 0);
+  packet.writeInt32LE(id, 4);
+  packet.writeInt32LE(type, 8);
+  payload.copy(packet, 12);
+  return packet;
+}
 
-      socket.on('data', (chunk) => {
-        if (settled) return;
-        chunks.push(chunk);
-        const body = Buffer.concat(chunks);
-        const decoded = decodeRconResponse(body);
-        if (decoded) {
-          settled = true;
-          results.push(decoded);
-          socket.destroy();
-          resolve(parseStatusResponse(decoded) || { online: false, source: 'rcon' });
-        }
-      });
+function parseRconPackets(buffer) {
+  const packets = [];
+  let offset = 0;
 
-      socket.on('timeout', fail);
-      socket.on('error', fail);
-      socket.on('close', () => {
-        if (!settled) fail();
-      });
+  while (offset + 4 <= buffer.length) {
+    const size = buffer.readInt32LE(offset);
+    if (size < 10 || offset + 4 + size > buffer.length) break;
 
-      socket.connect(port, host);
+    const id = buffer.readInt32LE(offset + 4);
+    const type = buffer.readInt32LE(offset + 8);
+    const bodyEnd = offset + 4 + size;
+    const body = buffer.subarray(offset + 12, Math.max(offset + 12, bodyEnd - 2)).toString('utf8').replace(/\0+$/g, '').trim();
+
+    packets.push({ id, type, body });
+    offset = bodyEnd;
+  }
+
+  return { packets, remainder: buffer.subarray(offset) };
+}
+
+async function queryRcon(host, port, password, timeoutMs = 5000) {
+  if (!password) return null;
+
+  return new Promise((resolve) => {
+    const socket = new net.Socket();
+    let chunks = Buffer.alloc(0);
+    let authenticated = false;
+    let commandIndex = 0;
+    let finished = false;
+    const responses = {};
+    const commands = ['serverinfo', 'showoptions', 'status', 'showplayers'];
+
+    const finish = (value) => {
+      if (finished) return;
+      finished = true;
+      clearTimeout(timer);
+      socket.destroy();
+      resolve(value);
     };
 
-    attemptNext();
+    const timer = setTimeout(() => finish(authenticated ? responses : null), timeoutMs);
+
+    const sendNextCommand = () => {
+      if (commandIndex >= commands.length) {
+        finish(responses);
+        return;
+      }
+      const command = commands[commandIndex++];
+      socket.write(buildRconPacket(100 + commandIndex, 2, command));
+    };
+
+    socket.on('error', () => finish(null));
+    socket.on('timeout', () => finish(authenticated ? responses : null));
+    socket.setTimeout(timeoutMs);
+
+    socket.on('data', (chunk) => {
+      chunks = Buffer.concat([chunks, chunk]);
+      let parsed;
+
+      do {
+        parsed = parseRconPackets(chunks);
+        chunks = parsed.remainder;
+
+        for (const packet of parsed.packets) {
+          if (packet.id === -1) {
+            finish(null);
+            return;
+          }
+
+          if (!authenticated && packet.type === 2 && packet.id === 0) {
+            authenticated = true;
+            setTimeout(sendNextCommand, 100);
+            continue;
+          }
+
+          if (authenticated && packet.id >= 101) {
+            const command = commands[packet.id - 101];
+            if (command) responses[command] = packet.body;
+
+            if (Object.keys(responses).length >= commands.length) {
+              finish(responses);
+              return;
+            }
+
+            sendNextCommand();
+          }
+        }
+      } while (parsed.packets.length && chunks.length);
+    });
+
+    socket.connect(RCON_PORT, host, () => {
+      socket.write(buildRconPacket(0, 3, password));
+    });
   });
+}
+
+function parseNumber(text, patterns) {
+  for (const pattern of patterns) {
+    const match = text?.match(pattern);
+    if (match) {
+      const value = Number(match[1]);
+      if (Number.isFinite(value)) return value;
+    }
+  }
+  return null;
+}
+
+function parsePlayerRows(text) {
+  if (!text) return [];
+
+  const rows = [];
+  const lines = text.split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
+
+  for (const line of lines) {
+    const match = line.match(/^(?:\d+\.?\s*)?[\"']?([^\"']+)[\"']?(?:\s+steamid[:=]?\s*)?(\d{17})?/i);
+    if (!match) continue;
+    const name = match[1].replace(/^(?:\d+\s+|name[:=]?\s*)/i, '').trim();
+    if (!name || /^(?:players?|name|steamid)/i.test(name)) continue;
+    rows.push({
+      id: match[2] || `player-${rows.length + 1}`,
+      name,
+      status: 'online',
+      time: 'Online',
+    });
+  }
+
+  return rows.slice(0, 50);
+}
+
+function mergeRconData(status, rcon) {
+  if (!rcon) return status;
+
+  const combined = [rcon.serverinfo, rcon.showoptions, rcon.status, rcon.showplayers].filter(Boolean).join('\n');
+  const map = combined.match(/(?:map(?: name)?|world)\s*[:=]\s*([^\r\n]+)/i)?.[1]?.trim();
+  const serverName = combined.match(/(?:server name|hostname)\s*[:=]\s*([^\r\n]+)/i)?.[1]?.trim();
+  const zombies = parseNumber(combined, [/zombies?\s*(?:killed)?\s*[:=]\s*([\d,]+)/i, /killed zombies\s*[:=]\s*([\d,]+)/i]);
+  const deaths = parseNumber(combined, [/deaths?\s*[:=]\s*([\d,]+)/i]);
+  const uptimeHours = parseNumber(combined, [/uptime\s*[:=]\s*([\d.]+)\s*(?:h|hours?)?/i, /server uptime\s*[:=]\s*([\d.]+)/i]);
+  const restartScheduled = /restart\s*scheduled|scheduled restart|restart in\s*/i.test(combined);
+
+  const players = parsePlayerRows(rcon.showplayers || rcon.status);
+  if (players.length) status.players = players;
+
+  return {
+    ...status,
+    serverName: serverName || status.serverName,
+    map: map || status.map,
+    uptime: uptimeHours != null ? `${uptimeHours} h` : status.uptime,
+    restartScheduled,
+    stats: {
+      ...status.stats,
+      zombiesKilled: zombies != null ? zombies.toLocaleString('pl-PL') : status.stats.zombiesKilled,
+      deaths: deaths != null ? deaths.toLocaleString('pl-PL') : status.stats.deaths,
+      longestSessionHours: status.stats.longestSessionHours,
+      topActivity: status.stats.topActivity,
+    },
+  };
 }
 
 module.exports = async function handler(req, res) {
@@ -156,32 +295,60 @@ module.exports = async function handler(req, res) {
   }
 
   try {
-    const host = process.env.PROJECT_ZOMBOID_SERVER_HOST || process.env.PROJECT_ZOMBOID_HOST || '5.39.69.222';
-    const port = Number(process.env.PROJECT_ZOMBOID_RCON_PORT || 27001);
-    const password = process.env.PROJECT_ZOMBOID_RCON_PASSWORD;
+    const query = await queryA2SInfo(HOST, GAME_PORT, 4000);
 
-    const status = await tryRconStatus(host, port, password);
-    if (status && status.online) {
+    if (!query) {
+      const fallback = makeFallbackStatus();
       res.setHeader('Cache-Control', 'no-store');
-      return res.status(200).json(status);
+      return res.status(200).json({
+        ...fallback,
+        map: 'Serwer offline / brak synchronizacji',
+        message: 'Steam Query nie odpowiada na porcie gry.',
+      });
     }
 
-    const fallback = makeFallbackStatus();
+    let status = {
+      ...makeFallbackStatus(),
+      online: true,
+      serverName: query.serverName,
+      map: query.map,
+      version: query.game || 'Project Zomboid',
+      playersOnline: query.playersOnline,
+      maxPlayers: query.maxPlayers,
+      ping: query.ping,
+      uptime: 'Brak danych',
+      maintenance: null,
+      restartScheduled: null,
+      address: `${HOST}:${GAME_PORT}`,
+      host: HOST,
+      gamePort: GAME_PORT,
+      rconPort: RCON_PORT,
+      players: [],
+      stats: {
+        zombiesKilled: 'Brak danych',
+        deaths: 'Brak danych',
+        longestSessionHours: null,
+        topActivity: 'Brak danych',
+      },
+      lastUpdated: new Date().toISOString(),
+      source: 'udp-query',
+    };
+
+      const rcon = await queryRcon(HOST, RCON_PORT, RCON_PASSWORD, 5000);
+    if (rcon && Object.keys(rcon).length) {
+      status = mergeRconData(status, rcon);
+      status.source = 'udp-query + rcon';
+    }
+
     res.setHeader('Cache-Control', 'no-store');
-    return res.status(200).json({
-      ...fallback,
-      serverName: 'Grayfall',
-      map: 'Serwer offline / brak synchronizacji',
-      version: 'Weryfikacja po stronie serwera',
-      source: 'fallback',
-      message: 'Połączenie z serwerem nie jest aktywne w tej chwili. Status będzie odświeżany automatycznie po ustaleniu połączenia RCON.',
-    });
+    return res.status(200).json(status);
   } catch (error) {
     console.error('Błąd pobierania statusu serwera:', error);
+    res.setHeader('Cache-Control', 'no-store');
     return res.status(200).json({
       ...makeFallbackStatus(),
       source: 'fallback',
-      message: 'Serwer nie odpowiada; to nie jest błąd strony, tylko brak aktywnego połączenia do backendu projektu.',
+      message: 'Nie udało się pobrać danych serwera.',
     });
   }
 };
