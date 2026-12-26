@@ -120,7 +120,7 @@ test('cron configuration creates fixed 3 minute POST job, updates matching job, 
    assert.equal(job.extendedData.headers.Authorization,'Bearer '+jobToken);
    assert.ok(!write.body.includes(fakeApiKey));
  }
- await assert.rejects(configureCron('bad',jobToken,{request:async()=>{throw Error('must not request')}}),{status:400});
+ await assert.rejects(configureCron('bad\nheader',jobToken,{request:async()=>{throw Error('must not request')}}),{status:400});
  await assert.rejects(configureCron(fakeApiKey,jobToken,{request:async()=>({ok:false,status:403})}),{status:502});
  await assert.rejects(configureCron(fakeApiKey,jobToken,{request:async()=>({ok:true,json:async()=>({jobs:[{jobId:1,title:TITLE,url:URL},{jobId:2,title:TITLE,url:URL}]})})}),{status:502});
 });
@@ -168,5 +168,21 @@ test('CLOUD2 fallback requires pending or linked verified player, checks freshne
    assert.equal(r.code,expected?200:403);assert.equal(r.body.state,expected);assert.equal(pulls,reads);
    assert.equal(r.body.linked,undefined);assert.equal(r.body.saved,undefined);
    if(reads)assert.ok(calls.some(c=>c[0]==='SET'&&c[1].endsWith('cloud-rate')&&c.at(-1)===120));
+ }
+});
+
+test('CLOUD2 accepts opaque provider key punctuation, optional copied Bearer prefix, and rejects header injection',async()=>{
+ const sample='fake.v2/abc+def==:test~';
+ for(const key of [sample,'  '+sample+'  ','Bearer '+sample,'Authorization: Bearer '+sample]){
+   let calls=0;
+   await configureCron(key,jobToken,{request:async(url,opts)=>{
+     assert.equal(opts.headers.Authorization,'Bearer '+sample);
+     calls++;
+     return {ok:true,status:200,json:async()=>opts.method==='GET'?{jobs:[]}:{jobId:9}};
+   }});
+   assert.equal(calls,2);
+ }
+ for(const key of ['',null,'fake\r\nX-Injected: test','fake key','x'.repeat(1025)]){
+   await assert.rejects(configureCron(key,jobToken,{request:async()=>{throw Error('must not request')}}),{status:400});
  }
 });
