@@ -54,7 +54,7 @@
     if(code&&code.expiresAt>Date.now()){add(p,add(el('div','codebox'),el('span','subtle','Kod aktywacyjny · ważny do '+date(code.expiresAt)),el('div','codevalue',code.code),button('Kopiuj kod',async()=>{try{await navigator.clipboard.writeText(code.code);notify('Skopiowano kod.')}catch{notify('Zaznacz i skopiuj widoczny kod ręcznie.')}} ,'button secondary')))}
     if(profile?.reauth)return add(p,add(el('div','actions'),link('Potwierdź konto Discord','/api/auth/login?next=player')));
     const b=button('Wygeneruj kod',async()=>{b.disabled=true;try{code=await api('pair',{});render()}catch(e){notify(e.message)}finally{b.disabled=false}});b.disabled=demo;return add(p,add(el('div','actions'),b,button('Sprawdź połączenie',load,'button secondary')))}
-  function admin(){const p=panel('Automatyczna synchronizacja','Dostęp wyłącznie dla właściciela projektu.');add(p,kv('Ostatni odebrany raport',date(profile.bridgeAt)),el('p','muted','Jednorazowe wygenerowanie klucza. Każdy nowy klucz unieważnia poprzedni. Przechowuj go wyłącznie w konfiguracji prywatnego procesu na serwerze gry.'));if(key){const input=el('input','admin-key');input.readOnly=true;input.value=key;input.setAttribute('aria-label','Klucz synchronizacji');add(p,add(el('div','codebox'),input,button('Kopiuj klucz',async()=>{try{await navigator.clipboard.writeText(key);notify('Klucz skopiowany.')}catch{input.select();notify('Skopiuj zaznaczony klucz ręcznie.')}},'button secondary')))}
+  function admin(){const p=panel('Most Python (alternatywny)','Dostęp wyłącznie dla właściciela projektu.');add(p,kv('Ostatni odebrany raport',date(profile.bridgeAt)),el('p','muted','Jednorazowe wygenerowanie klucza. Każdy nowy klucz unieważnia poprzedni. Przechowuj go wyłącznie w konfiguracji prywatnego procesu na serwerze gry.'));if(key){const input=el('input','admin-key');input.readOnly=true;input.value=key;input.setAttribute('aria-label','Klucz synchronizacji');add(p,add(el('div','codebox'),input,button('Kopiuj klucz',async()=>{try{await navigator.clipboard.writeText(key);notify('Klucz skopiowany.')}catch{input.select();notify('Skopiuj zaznaczony klucz ręcznie.')}},'button secondary')))}
     if(profile?.reauth)return add(p,add(el('div','actions'),link('Potwierdź konto Discord','/api/auth/login?next=player')));
     const b=button('Wygeneruj / wymień klucz',async()=>{if(!confirm('Nowy klucz zatrzyma poprzedni most. Kontynuować?'))return;b.disabled=true;try{key=(await api('bridge-key',{})).token;render()}catch(e){notify(e.message)}finally{b.disabled=false}},'button danger');add(p,add(el('div','actions'),b));
     const manual=panel('Import raportu z serwera','Test bez uruchamiania Pythona i bez wymiany klucza.');
@@ -69,7 +69,18 @@
     });
     add(manual,file,result,add(el('div','actions'),upload));
     file.addEventListener('change',()=>{result.textContent=file.files?.[0]?'Wybrano plik. Kliknij Wczytaj raport.':'Wybierz świeży raport RC3.'});
-    return add(el('div','content'),manual,p)}
+    const cloud=panel('Synchronizacja chmurowa SFTP','Raport pobierany bezpośrednio z hostingu gry.');
+    const cl=profile.cloud||{};
+    const labels={synced:'Zapisano raport',duplicate:'Raport bez zmian',stale:'Raport nieaktualny',error:'Błąd połączenia lub zapisu',throttled:'Odczekaj 45 sekund'};
+    add(cloud,kv('Konfiguracja Vercel',cl.configured?'Gotowa':'Wymaga konfiguracji'),kv('Ostatnia próba',date(cl.last?.checkedAt)),kv('Wynik',labels[cl.last?.state]||'Brak prób'));
+    if(cl.last?.code)add(cloud,kv('Kod diagnostyczny',cl.last.code));
+    const test=button('Sprawdź połączenie SFTP',async()=>{
+      test.disabled=true;
+      try{const r=await api('cloud-check',{});await load();notify(r.state==='synced'?'Raport odebrany. Połączono kont: '+r.linked+'. Zapisano postaci: '+r.saved+'.':labels[r.state]||'Zakończono test.')}
+      catch(e){await load();notify(e.message)}finally{test.disabled=false}
+    });test.disabled=!cl.configured;
+    add(cloud,add(el('div','actions'),test));
+    return add(el('div','content'),cloud,manual,p)}
   function render(){account();$('pageTitle').textContent=titles[tab];for(const btn of $('nav').querySelectorAll('button[data-tab]')){btn.classList.toggle('selected',btn.dataset.tab===tab);if(btn.dataset.tab===tab)btn.setAttribute('aria-current','page');else btn.removeAttribute('aria-current')}
     const c=selected();let n;if(!user&&!demo&&tab!=='overview'&&tab!=='connection')n=empty('Zaloguj się','Ta zakładka jest dostępna po zalogowaniu przez Discord.',link('Zaloguj się przez Discord','/api/auth/login?next=player'));else switch(tab){case 'character':n=c?add(el('div','content'),hero(c),metrics(c),character(c)):character(c);break;case 'skills':n=skills(c,true);break;case 'achievements':n=achievements();break;case 'archive':n=archive();break;case 'ranking':n=ranking();break;case 'connection':n=connection();break;case 'admin':n=profile?.owner?admin():overview(c);break;default:n=overview(c)}
     $('content').replaceChildren(n)}

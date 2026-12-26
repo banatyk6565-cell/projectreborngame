@@ -35,5 +35,5 @@ class BridgeTests(unittest.TestCase):
             p.write_text(f'GRAYFALL-PLAYER-HUB-2\t{stamp-901000}\nEND\t0\n')
             with self.assertRaises(ValueError):bridge.read_report(p)
     def test_discovery(self):
-        self.assertIn(pathlib.Path('/server-data/mod_storage/LakeIvySheriffTablet/Grayfall-PlayerHub-v3.txt'),list(bridge.candidate_reports()))
+        self.assertIn(pathlib.Path('/server-data/mod_storage/lakeivysherifftablet/Grayfall-PlayerHub-v3.txt'),list(bridge.candidate_reports()))
 if __name__=='__main__': unittest.main()

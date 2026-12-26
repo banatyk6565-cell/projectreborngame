@@ -5,5 +5,8 @@
   "description": "Strona Project Grayfall + logowanie przez Discord OAuth2 (Vercel serverless functions)",
   "engines": {
     "node": "22.x"
+  },
+  "dependencies": {
+    "ssh2": "1.17.0"
   }
 }
