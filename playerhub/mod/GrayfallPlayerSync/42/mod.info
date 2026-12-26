@@ -1,4 +1,4 @@
 name=Grayfall Player Sync
 id=GrayfallPlayerSync
 description=Grayfall Player Hub - server-side character snapshots and Discord account linking. B42 MP.
-version=1.0.0-rc1
+version=1.0.0-rc3

@@ -24,4 +24,16 @@ class BridgeTests(unittest.TestCase):
             p=pathlib.Path(d)/'report'
             p.write_bytes(b'GRAYFALL-PLAYER-HUB-1\nEND\t0\n');os.utime(p,(time.time()-901,time.time()-901))
             with self.assertRaises(ValueError):bridge.read_report(p)
+    def test_rc3_embedded_timestamp_and_ftp_copy(self):
+        import os
+        with tempfile.TemporaryDirectory() as d:
+            p=pathlib.Path(d)/'report'
+            stamp=int(time.time()*1000)
+            p.write_text(f'GRAYFALL-PLAYER-HUB-2\t{stamp}\nEND\t0\n')
+            os.utime(p,(time.time()-99999,time.time()-99999))
+            self.assertEqual(bridge.read_report(p)['capturedAt'],stamp)
+            p.write_text(f'GRAYFALL-PLAYER-HUB-2\t{stamp-901000}\nEND\t0\n')
+            with self.assertRaises(ValueError):bridge.read_report(p)
+    def test_discovery(self):
+        self.assertIn(pathlib.Path('/server-data/mod_storage/LakeIvySheriffTablet/Grayfall-PlayerHub-v3.txt'),list(bridge.candidate_reports()))
 if __name__=='__main__': unittest.main()
