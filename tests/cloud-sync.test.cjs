@@ -98,3 +98,75 @@ test('duplicate throttling, stale, invalid and connection failure do not write g
   const h=harness(options),r=response();await h.handler(req('POST','cloud-check'),r);assert.equal(r.code,status);assert.equal(r.body.state,expected);assert.equal(h.reads,reads);assert.ok(!h.calls.some(c=>c[0]==='EVAL'));assert.ok(!JSON.stringify(r.body).includes('secret data'));
  }
 });
+
+const {configureCron,URL,TITLE}=require('../lib/playerhub-cron');
+const fakeApiKey='test_api_key_for_cron_only';
+const jobToken='gfcron_'+'aa'.repeat(32);
+test('cron configuration creates fixed 3 minute POST job, updates matching job, never sends report or API key in payload',async()=>{
+ for(const old of [[],[{jobId:71,title:TITLE,url:URL}]]){
+   const requests=[];
+   const id=await configureCron(fakeApiKey,jobToken,{request:async(url,opts)=>{
+     requests.push({url,...opts});
+     return {ok:true,status:200,json:async()=>opts.method==='GET'?{jobs:old}:{jobId:73}};
+   }});
+   assert.equal(id,old.length?71:73);assert.equal(requests.length,2);
+   assert.equal(requests[0].url,'https://api.cron-job.org/jobs');
+   const write=requests[1];assert.equal(write.method,old.length?'PATCH':'PUT');
+   assert.equal(write.headers.Authorization,'Bearer '+fakeApiKey);
+   assert.equal(write.redirect,'error');
+   const job=JSON.parse(write.body).job;
+   assert.equal(job.url,URL);assert.equal(job.requestMethod,1);assert.equal(job.enabled,true);assert.equal(job.saveResponses,false);
+   assert.deepEqual(job.schedule.minutes,Array.from({length:20},(_,i)=>i*3));
+   assert.equal(job.extendedData.headers.Authorization,'Bearer '+jobToken);
+   assert.ok(!write.body.includes(fakeApiKey));
+ }
+ await assert.rejects(configureCron('bad',jobToken,{request:async()=>{throw Error('must not request')}}),{status:400});
+ await assert.rejects(configureCron(fakeApiKey,jobToken,{request:async()=>({ok:false,status:403})}),{status:502});
+ await assert.rejects(configureCron(fakeApiKey,jobToken,{request:async()=>({ok:true,json:async()=>({jobs:[{jobId:1,title:TITLE,url:URL},{jobId:2,title:TITLE,url:URL}]})})}),{status:502});
+});
+test('CLOUD2 setup requires verified owner, origin, and stores only narrow credential hash after success',async()=>{
+ const calls=[], stored=new Map();let configured=0, reads=0;
+ const handler=makeHandler({clock:()=>NOW,random:()=>Buffer.alloc(32,0xaa),cloudConfigured:()=>true,checkTrigger:()=>false,pull:async()=>{reads++;return report()},setupCron:async(key,token)=>{
+   configured++;assert.equal(key,fakeApiKey);assert.equal(token,jobToken);return 123;
+ },db:async cmd=>{
+   calls.push(cmd);
+   if(cmd[0]==='SET'){stored.set(cmd[1],cmd[2]);return 'OK'}
+   if(cmd[0]==='GET')return stored.get(cmd[1])||null;
+   if(cmd[0]==='EVAL')return JSON.stringify({ok:true,saved:1,linked:1});
+   return null;
+ },cookieParser:x=>({grayfall_session:x?.split('=')[1]}),sessionVerifier:id=>id?{id,roles:id===ownerId?['794629074391531521']:[],oauthStateVerified:true}:null});
+ const setup=(id=ownerId,headers={})=>({...req('POST','cloud-schedule',id,headers),body:{apiKey:fakeApiKey}});
+ for(const q of [setup(userId),setup(ownerId,{origin:'https://evil.example'}),setup('')]){
+   const r=response();await handler(q,r);assert.ok(r.code===403||r.code===401)
+ }
+ assert.equal(configured,0);
+ let r=response();await handler(setup(),r);
+ assert.equal(r.code,200);assert.equal(r.body.jobId,123);assert.equal(configured,1);
+ assert.ok(!JSON.stringify(calls).includes(fakeApiKey));assert.ok(!JSON.stringify(calls).includes(jobToken));
+ assert.ok(calls.some(c=>c[0]==='SET'&&c[1].endsWith('cloud-scheduler-key')&&c[2]===crypto.createHash('sha256').update(jobToken).digest('hex')));
+ r=response();await handler(req('POST','cloud-sync','',{authorization:'Bearer '+jobToken}),r);
+ assert.equal(r.code,200);assert.equal(r.body.state,'synced');assert.equal(reads,1);
+ assert.ok(calls.some(c=>c[0]==='SET'&&c[1].endsWith('cloud-cron-at')));
+ r=response();await handler(req('POST','cloud-sync','',{authorization:'Bearer gfcron_'+'b'.repeat(64)}),r);
+ assert.equal(r.code,403);assert.equal(reads,1);
+});
+test('CLOUD2 fallback requires pending or linked verified player, checks freshness, hides aggregates and uses shared limiter',async()=>{
+ for(const [bound,pending,age,expected,reads] of [
+   [null,null,999999,undefined,0],['hash',null,60000,'recent',0],['hash',null,300000,'synced',1],[null,'codeHash',180000,'synced',1]
+ ]){
+   let pulls=0;const calls=[];
+   const handler=makeHandler({clock:()=>NOW,cloudConfigured:()=>true,pull:async()=>{pulls++;return report()},db:async cmd=>{
+     calls.push(cmd);
+     if(cmd[0]==='HGET')return bound;
+     if(cmd[0]==='GET'&&cmd[1].includes('pending:'))return pending;
+     if(cmd[0]==='GET'&&cmd[1].endsWith('cloud-status'))return JSON.stringify({checkedAt:NOW-age});
+     if(cmd[0]==='SET')return 'OK';
+     if(cmd[0]==='EVAL')return JSON.stringify({ok:true,linked:1,saved:3});
+     return null;
+   },cookieParser:x=>({grayfall_session:x?.split('=')[1]}),sessionVerifier:id=>id?{id,roles:[],oauthStateVerified:true}:null});
+   const r=response();await handler(req('POST','cloud-refresh',userId),r);
+   assert.equal(r.code,expected?200:403);assert.equal(r.body.state,expected);assert.equal(pulls,reads);
+   assert.equal(r.body.linked,undefined);assert.equal(r.body.saved,undefined);
+   if(reads)assert.ok(calls.some(c=>c[0]==='SET'&&c[1].endsWith('cloud-rate')&&c.at(-1)===120));
+ }
+});

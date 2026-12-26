@@ -75,3 +75,27 @@ Wklej go w Vercel i później w prywatny nagłówek harmonogramu. Po zakończeni
 5. Kontroluj zużycie bezpłatnych limitów Vercel i Upstash. Harmonogram zewnętrzny nie gwarantuje SLA; awaryjny import raportu jest nadal dostępny. Vercel Hobby jest tylko do zastosowań prywatnych/niekomercyjnych. 
 
 Testy: `npm ci`, `node --test tests/*.test.cjs`. Dodatkowy test tworzy lokalny serwer SSH/SFTP, sprawdza poprawny odcisk, odmowę połączenia przy niezgodnym kluczu przed uwierzytelnieniem, rozmiar i ścieżkę raportu. Po wdrożeniu konieczna jest jednorazowa próba rzeczywistego połączenia z chmury do Broccoli.
+
+## CLOUD2 — ciągły harmonogram bez komputera
+
+RC3 i zmienne SFTP w Vercel pozostają bez zmian. Vercel Hobby ma limity
+harmonogramów, dlatego CLOUD2 korzysta z istniejącego bezpłatnego zewnętrznego
+cron-job.org, a nie z płatnego planu. W Player Hub > Administracja Sync >
+Automatyczna synchronizacja 24/7 użyj jednokrotnie klucza API utworzonego
+w ustawieniach konta cron-job.org. Nie wysyłaj go w czacie. Grayfall wywołuje
+API wyłącznie po HTTPS, tworzy (lub aktualizuje) jedno zadanie o nazwie
+Grayfall Player Hub CLOUD2, z metodą POST i interwałem 3 minut. Nie zapisuje
+klucza API. Zadanie otrzymuje wyłącznie oddzielny, ograniczony token
+wyzwalacza, którego hash jest trzymany w Redis. Po konfiguracji klucz API
+można unieważnić w cron-job.org; zapisane zadanie pozostaje aktywne.
+Nie trzeba zmieniać hasła SFTP ani ponownie wdrażać moda.
+Status aktywny oznacza potwierdzone wywołanie harmonogramu, nie gwarantuje
+poprawnego raportu — osobno sprawdź wynik synchronizacji i czas nowego raportu.
+Przy awarii harmonogramu podpisane konta połączone lub oczekujące na parowanie
+mogą automatycznie uruchomić odczyt tylko gdy ostatnia próba jest odpowiednio
+stara (4 lub 2 minuty); wspólny limit połączeń wynosi 2 minuty. Otwarte
+profile odświeżają się co 60 sekund (30 sekund podczas parowania). W grze
+RC3 eksportuje statystyki nadal co około 5 minut, więc aktualizacja danych
+nie jest natychmiastowa. Synchronizacja zachowuje atomową kontrolę duplikatów
+i starszych raportów. Kontroluj limity Vercel/Upstash oraz historię zadania
+w cron-job.org; w razie awarii wciąż można użyć ręcznego importu.
