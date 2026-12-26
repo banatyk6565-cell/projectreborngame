@@ -23,33 +23,52 @@ try:
     run('''
 local callbacks={}
 Events=setmetatable({}, {__index=function(t,k) local v={Add=function(f)callbacks[k]=f end};rawset(t,k,v);return v end})
-local now=1000
+local now=1798236000
 function isServer() return true end
 function getTimestampMs() return now*1000 end
 function ZombRand(n) return 17 end
 local md={}
-local player={getUsername=function()return 'Franek' end,getModData=function()return md end,getDescriptor=function()return {getForename=function()return 'Anna' end,getSurname=function()return 'Test' end,getProfession=function()return 'Mechanic' end}end,getZombieKills=function()return 25 end,getHoursSurvived=function()return 12.5 end,getBodyDamage=function()return {getHealth=function()return 84 end}end,getPerkLevel=function()return 4 end,isDead=function()return false end}
+local player={getUsername=function()return 'Franek' end,getModData=function()return md end,getDescriptor=function()return {getForename=function()return 'Anna' end,getSurname=function()return 'Test' end,getProfession=function()error('obsolete method called') end,getCharacterProfession=function()return 'Mechanic' end}end,getZombieKills=function()return 25 end,getHoursSurvived=function()return 12.5 end,getBodyDamage=function()return {getHealth=function()return 84 end}end,getPerkLevel=function()return 4 end,isDead=function()return false end}
 Perks=setmetatable({}, {__index=function(t,k)return k end})
-function getOnlinePlayers()return {size=function()return 1 end,get=function()return player end}end
+local online=0
+function getOnlinePlayers()return {size=function()return online end,get=function()return player end}end
 local report=''
-function getFileWriter()report='';return {write=function(self,s)report=report..s end,close=function()end}end
-function sendServerCommand(p,m,c,a) assert(p==player);assert(m=='GrayfallPlayerSync') end
-dofile('''+json.dumps(str(mod/'server/GrayfallPlayerSyncServer.lua'))+''')
+local mode='native'
+local notice=''
+local function writer()report='';return {write=function(self,s)report=report..s end,close=function()end}end
+local function reader()
+  local lines={};for l in report:gmatch('([^\\n]*)\\n') do lines[#lines+1]=l end
+  local i=0
+  return {readLine=function()i=i+1;if mode=='failure' then return 'corrupt' end;return lines[i] end,close=function()end}
+end
+function getModStorage()
+ if mode=='legacy' then return nil end
+ return {writer=function(self,name)assert(name=='Grayfall-PlayerHub-v3.txt');return writer() end,reader=function(self,name)return reader()end}
+end
+function getFileWriter()assert(mode~='native');return writer()end
+function getFileReader()return reader()end
+function sendServerCommand(p,m,c,a) assert(p==player);assert(m=='GrayfallPlayerSync');notice=a.text end
+dofile(''' + json.dumps(str(mod/'server/GrayfallPlayerSyncServer.lua')) + ''')
 callbacks.OnServerStarted()
-assert(report:find('GRAYFALL%-PLAYER%-HUB%-1'))
-assert(report:find('Anna Test'))
-assert(report:find('END\t1'))
-local id=md.GrayfallPlayerHubId
+assert(report:find('GRAYFALL%-PLAYER%-HUB%-2'))
+assert(report:find('END\t0'))
 callbacks.OnClientCommand('GrayfallPlayerSync','pair',player,{code='AAAB-BBCC-CDDD',account='Imposter',kills=999999})
+assert(notice:find('zapisany'))
+assert(report:find('Anna Test'))
+assert(report:find('Mechanic'))
 assert(report:find('AAABBBCCCDDD'))
 assert(not report:find('Imposter'))
 assert(not report:find('999999'))
-assert(md.GrayfallPlayerHubId==id)
-now=1301;callbacks.EveryOneMinute()
+local id=md.GrayfallPlayerHubId
+online=1;now=now+301;callbacks.EveryOneMinute()
 assert(report:find('AAABBBCCCDDD'))
-now=1601;callbacks.EveryOneMinute()
+assert(md.GrayfallPlayerHubId==id)
+mode='legacy';now=now+301;callbacks.EveryOneMinute()
 assert(report:find('END\t1'))
-print('PZ mocked server export, identity and pair: OK')
+assert(not report:find('AAABBBCCCDDD'))
+mode='failure';now=now+11;callbacks.OnClientCommand('GrayfallPlayerSync','pair',player,{code='AAAB-BBCC-CDDD'})
+assert(notice:find('blad eksportu'))
+print('PZ mocked ModStorage, boot, direct pair, legacy fallback and readback failure: OK')
 ''')
     source=json.loads(subprocess.check_output(['node','-e',"console.log(JSON.stringify(require('./lib/player-hub').scripts))"],cwd=base))
     def lua_str(s):return '[==['+s+']==]'
@@ -77,8 +96,8 @@ assert(pair()==1)
 assert(pair()==-1)
 kv.token='valid'
 KEYS={'token','byGame','byDiscord','profiles','rank','rankData','meta'}
-local function report(capture,rows,token)
- ARGV={token or 'valid',{capturedAt=capture,players=rows},'p:',tostring(capture)}
+local function report(capture,rows,token,mode)
+ ARGV={token or 'valid',{capturedAt=capture,players=rows},'p:',tostring(capture),mode}
  return sync()
 end
 local function row(account,id,code,dead,kills)
@@ -99,6 +118,10 @@ assert(report(4,{row('game1','game1:two','',false,1)}).saved==1)
 assert(#h.profiles['1'].characters==2 and h.profiles['1'].activeId=='game1:two')
 assert(h.profiles['1'].characters[2].dead==true and z.rank['1']==1)
 KEYS={'profiles','rank','rankData'};ARGV={'1','0'};assert(opt()==1 and not z.rank['1'])
+KEYS={'token','byGame','byDiscord','profiles','rank','rankData','meta'}
+kv.token=nil
+assert(report(5,{row('game1','game1:two','',false,2)},'bad').error=='unauthorized')
+assert(report(5,{row('game1','game1:two','',false,2)},'','owner-import').saved==1)
 print('Redis Lua mocked atomic pairing, duplicate, privacy, death/archive and rankings: OK')
 ''')
 finally:lib.lua_close(L)

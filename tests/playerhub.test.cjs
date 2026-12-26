@@ -40,3 +40,26 @@ test('OAuth: poprawny stan, powrót do Player Hub i podpisana sesja',async()=>{
     assert.equal(session.id,uid);assert.equal(session.oauthStateVerified,true);assert.ok(session.roles.includes(ownerRole));
   }finally{global.fetch=original}
 });
+const {parseReport}=require('../lib/player-hub');
+const file=(stamp=NOW)=>'GRAYFALL-PLAYER-HUB-2\t'+stamp+'\nFranek\tx-1\tŻaneta Test\tMechanik\t0\t50\t12.5\t84\tFitness=5,Strength=6\tABCD12345678\nEND\t1\n';
+test('RC3 report: exact footer, timestamp, UTF8, fields, missing values',()=>{
+  const parsed=parseReport(file());
+  assert.equal(parsed.capturedAt,NOW);
+  assert.equal(parsed.players[0].name,'Żaneta Test');
+  assert.equal(parsed.players[0].hours,12.5);
+  assert.equal(parsed.players[0].skills.Strength,6);
+  assert.equal(parseReport('GRAYFALL-PLAYER-HUB-2\t'+NOW+'\nEND\t0\n').players.length,0);
+  for(const raw of [file().replace('END\t1','END\t2'),file().replace('Fitness=5','Fitness=99'),file().replace('Fitness=5','Fitness=5,Fitness=6'),file().replace('50\t12.5','-1\t12.5'),file().replace('ABCD12345678','ABC'),file().replace('HUB-2','HUB-1')])assert.throws(()=>parseReport(raw));
+});
+test('RC3 import: owner only, verified session, origin protection, fresh reports, no client override', async()=>{
+  const calls=[];
+  const h=client(async cmd=>{calls.push(cmd);assert.equal(cmd[0],'EVAL');assert.equal(cmd.at(-1),'owner-import');return JSON.stringify({ok:true,linked:1,saved:1})});
+  for(const [request,status] of [[req('POST','import-report',other,{report:file()}),403],[req('POST','import-report','',{report:file()}),401],[req('POST','import-report',uid,{report:file()},{origin:'https://evil.example'}),403],[req('POST','import-report',uid,{report:file(NOW-901000)}),400],[req('POST','import-report',uid,{report:'partial'}),400],[req('POST','sync','',{owner:true,mode:'owner-import',report:file()}),403]]) {
+    const r=response();await h(request,r);assert.equal(r.code,status);
+  }
+  const old=client(async()=>assert.fail('write'),false), denied=response();await old(req('POST','import-report',uid,{report:file()}),denied);assert.equal(denied.code,401);
+  assert.equal(calls.length,0);
+  const r=response();await h(req('POST','import-report',uid,{report:file()}),r);assert.equal(r.code,200);assert.equal(r.body.linked,1);
+  assert.equal(calls.length,1);const encoded=calls[0].find(x=>typeof x==='string'&&x.startsWith('{"capturedAt"'));
+  assert.ok(!encoded.includes('Franek'));assert.ok(!encoded.includes('ABCD12345678'));
+});
