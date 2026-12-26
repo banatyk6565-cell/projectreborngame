@@ -122,6 +122,7 @@ KEYS={'token','byGame','byDiscord','profiles','rank','rankData','meta'}
 kv.token=nil
 assert(report(5,{row('game1','game1:two','',false,2)},'bad').error=='unauthorized')
 assert(report(5,{row('game1','game1:two','',false,2)},'','owner-import').saved==1)
+assert(report(6,{row('game1','game1:two','',false,3)},'','cloud-pull').saved==1)
 print('Redis Lua mocked atomic pairing, duplicate, privacy, death/archive and rankings: OK')
 ''')
 finally:lib.lua_close(L)

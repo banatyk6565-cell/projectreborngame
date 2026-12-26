@@ -16,7 +16,7 @@ REPORT_NAME = "Grayfall-PlayerHub-v3.txt"
 def candidate_reports():
     roots = [pathlib.Path(__file__).resolve().parent.parent, pathlib.Path("/server-data"), pathlib.Path.home() / "Zomboid"]
     for root in dict.fromkeys(roots):
-        for mod in ("LakeIvySheriffTablet", "GrayfallPlayerSync"):
+        for mod in ("lakeivysherifftablet", "grayfallplayersync", "LakeIvySheriffTablet", "GrayfallPlayerSync"):
             yield root / "mod_storage" / mod / REPORT_NAME
         yield root / "Lua" / REPORT_NAME
     # Do not silently fall back to a stale RC1/RC2 report; use --report for older versions.
